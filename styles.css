@@ -2040,6 +2040,11 @@ body[data-adim="1"]:not([data-kablo-goruldu]) #simulationBox #layer-kart, body[d
 /* Okunan satır: numara yerine yeşil ✓ (Koda Tıkla ilerlemesi). */
 .ctl-line.okundu .ctl-num::before { content: "✓"; color: var(--color-success); font-weight: 800; }
 .ctl-line { position: relative; overflow: hidden; }
+/* Telefonda uzun kod satırı kesilmesin, alt satıra insin (satır kaydırılamıyordu). */
+@media (max-width: 640px) {
+  .ctl-line { white-space: pre-wrap; }
+  .ctl-text { min-width: 0; overflow-wrap: anywhere; }
+}
 /* Tarama ışığı: Hareket.kodSatiri ekleyip siler. */
 .ctl-tarama {
   position: absolute; top: 0; bottom: 0; left: 0; width: 30%;

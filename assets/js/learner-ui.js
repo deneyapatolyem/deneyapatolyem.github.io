@@ -1381,6 +1381,8 @@
     var baslikta = !!(hud && window.innerWidth > 768);
     badgeHost.classList.toggle('is-baslikta', baslikta);
     badgeHost.classList.toggle('is-portal', portal);
+    // Telefonda SOL alt köşe: sağ alt AI yardımcısının; üst üste binince yardımcıya basılamıyordu.
+    badgeHost.classList.toggle('is-altta', !baslikta && window.innerWidth <= 768);
     if (baslikta) {
       if (badgeHost.parentNode !== hud) hud.appendChild(badgeHost);
       badgeHost.style.top = badgeHost.style.bottom = '';

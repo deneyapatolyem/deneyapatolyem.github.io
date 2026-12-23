@@ -70,6 +70,10 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* Telefonda çip sahnenin kenarında kesiliyordu: sığmayınca satır kırar. */
+@media (max-width: 640px) {
+  .as-cip { white-space: normal; border-radius: 12px; font-size: 11.5px; line-height: 1.25; }
+}
 .as-cip[hidden] { display: none; }
 
 /* Adımın yakın çekimi: sahnenin içinde mutlak (.wd-adim3-panel'in konum dili: yerleşimden yer çalmaz, sahne kıpırdamaz),

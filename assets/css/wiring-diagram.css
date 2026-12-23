@@ -1271,3 +1271,13 @@
 .wd-svg.is-sira .wd-led-sira.is-yanik.is-parlak .wd-led-bulb {
   fill: color-mix(in srgb, var(--sira-yanik, var(--led1-yanik, #FF3B26)) calc(var(--parlak) * 100%), var(--sira-kapali, var(--led1-kapali, #B9463E)));
 }
+
+/* TELEFON: rehber kartı 128px'e sığmıyor, metnin başı ve sonu kesiliyordu. Dar ekranda sayfa zaten kayar: kart içeriği
+   kadar uzar, SAHNENİN boyu sabit kalır (adımdan adıma zıplamaz). Bilgisayar düzeni değişmez. */
+@media (max-width: 640px) {
+  .wiring-hero, .wiring-hero .wd-root { height: auto; }
+  .wiring-hero .wd-stage-wrap { flex: 0 0 auto; height: clamp(190px, 27vh, 240px); }
+  .wd-guide-card { height: auto; min-height: 128px; overflow: visible; justify-content: flex-start; }
+  .wd-adim3-btn { position: static; align-self: flex-start; margin-bottom: 4px; }
+  .wd-guide-card .wd-guide-neden { padding-right: 0; }
+}

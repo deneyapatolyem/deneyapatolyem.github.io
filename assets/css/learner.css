@@ -961,6 +961,15 @@ body.learner-gate-locked .learner-badge { display: none; }
   .learner-badge-pop::before { right: 18px; }
 }
 
+/* Telefon: rozet sol altta (learner-ui.js konumla), profil penceresi yukarı açılır (aşağısı ekranın dışı). */
+.learner-badge.is-altta { left: 12px; right: auto; }
+.learner-badge.is-altta .learner-badge-pop {
+  top: auto; bottom: calc(100% + 12px); left: 0; right: auto; transform-origin: 28px calc(100% + 8px);
+}
+.learner-badge.is-altta .learner-badge-pop::before {
+  top: auto; bottom: -6px; left: 14px; right: auto; background: var(--color-surface); border-radius: 0 0 3px 0;
+}
+
 /* ---------- GİRİŞ SAHNESİ "Canlı devre" (learner-ui.js GirisSahne; 2026-12-10) ----------
    Kalıcı kabuk: [sahne | kart yuvası]. Masaüstünde sahne kartın solunda, kartla aynı boyda; dar ekranda kartın
    üstünde alçak bant; kısa ekranda gizli. Sahne kare bir Blender resmi; iç kutu "cover" gibi büyür (kapsayıcı

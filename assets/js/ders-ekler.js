@@ -66,7 +66,7 @@
     }
     pil.innerHTML = 'Sv.' + (lv + 1) + '’e <b>' + kalan + ' XP</b>' + (bu ? ' · sonraki adım <b>+' + bu + '</b>' : '');
     var r = hud.getBoundingClientRect();
-    pil.style.left = Math.max(8, Math.min(window.innerWidth - 220, r.left)) + 'px';
+    pil.style.left = Math.max(8, Math.min(document.documentElement.clientWidth - pil.offsetWidth - 8, r.left)) + 'px';
     pil.style.top = (r.bottom + 6) + 'px';
     pil.classList.remove('is-gorunur'); void pil.offsetWidth; pil.classList.add('is-gorunur');
     clearTimeout(pilZaman);
