@@ -1205,7 +1205,7 @@
 /* GÜÇ LED'inin karedeki yeri Blender kamerasından (kurulum-tak.py ISARET satırı, 2026-10-14 gerçek
    kart: GÜÇ LED'i port ucunda). Yeniden render edince buradan güncelle. */
 .ks-tuval .ks-guc-halka {
-  position: absolute; left: 62.5%; top: 52.7%; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  position: absolute; left: 64%; top: 53.9%; width: 64px; height: 64px; margin: -32px 0 0 -32px;
   border: 3px solid #ffd23f; border-radius: 50%;
   box-shadow: 0 0 0 6px rgba(255,210,63,.18), 0 0 30px rgba(255,90,60,.6);
   animation: ks-nabiz 1s ease-in-out infinite paused;
@@ -1230,8 +1230,8 @@
 /* parmak işareti: BUTON (sol) ve RESET (sağ) — yerleri Blender kamerasından (kurulum-tak.py ISARET
    satırları; kamera port tarafında, gerçek kartı tutan çocuğun gördüğü gibi). Yeniden render edince güncelle. */
 .ks-tuval .ks-parmak { position: absolute; width: 0; height: 0; }
-.ks-tuval .ks-parmak-b { left: 42%; top: 48%; }
-.ks-tuval .ks-parmak-r { left: 57.7%; top: 50.7%; }
+.ks-tuval .ks-parmak-b { left: 42.4%; top: 52.7%; }
+.ks-tuval .ks-parmak-r { left: 55.5%; top: 55%; }
 .ks-tuval .ks-parmak i {
   position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%;
   border: 4px solid #ffd23f; background: rgba(255,210,63,.22);

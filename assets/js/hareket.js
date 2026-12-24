@@ -863,7 +863,11 @@ window.Hareket = (function () {
       }, function () { /* yüklenemedi: hero olduğu gibi kalır */ });
     };
     /* Kap kurulana kadar display:none — görünüme hiç girmez; ebeveyni izle. */
-    Motion.inView(kap.parentElement || kap, function () { baslat(); }, { amount: 0.1 });
+    Motion.inView(kap.parentElement || kap, function () {
+      // Giriş filmi oynarken kurulmaz: ilk kurulum (gölgelendirici derlemesi) sayfayı ≈1,3 sn donduruyor, film takılıyordu.
+      const g = window.GirisGosterisi;
+      if (g && !g.bitti) document.addEventListener('giris-gosterisi-bitti', baslat, { once: true }); else baslat();
+    }, { amount: 0.1 });
   }
 
   /* Ders 1.1 — "3B çevir": sahne (laptop, kablo, fiş, keşif bölgeleri)

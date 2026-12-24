@@ -1135,7 +1135,7 @@
    = kablonun takılı ucu 34 − 40) biter. Eskiden translateY(-14px) idi: yatay kartta fişi yana kaydırıyordu, sokette kalıyordu.
    2026-10-20 gerçek Type-C: metal 34.25 boyunda ve takılıyken tamamı sokette; −24'te 10 birimi hâlâ içerideydi.
    −40'ta ucu ağızdan 5.75 dışarıda (3B'deki çekik fiş gibi tamamen çıkmış). */
-.wd-svg.is-unplugged #wd-usb-plug { transform: translateX(-40px); }
+.wd-svg.is-unplugged #wd-usb-plug { transform: translateX(-47px); }
 
 @media (prefers-reduced-motion: reduce) {
   #wd-usb-plug { transition: none; }
@@ -1249,6 +1249,18 @@
 .s3b-cip { position: absolute; z-index: 6; pointer-events: none; box-sizing: border-box; height: 21px; padding: 0 6px; white-space: nowrap;
   font: 700 13px/19px Arial, sans-serif; color: #5C4B3A; background: var(--wd-board-surface, #F7EEDF); border: 0.8px solid #DDCBAC; border-radius: 4px; }
 .s3b-cip[hidden] { display: none; }
+/* Kablo ucu etiketleri (wiring-diagram.js ucKatmani): takılan kablonun iki ucunda "nereye" yazısı ve ucu gösteren ince çizgi. */
+.wd-uc-katman { position: absolute; z-index: 6; pointer-events: none; overflow: hidden; }
+.wd-uc-katman[hidden] { display: none; }
+.wd-uc-katman svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wd-uc-katman line { stroke: #2B211A; stroke-width: 1.6; }
+.wd-uc-katman circle { fill: #FFFFFF; stroke: #2B211A; stroke-width: 1.8; }
+.wd-uc-etiket { position: absolute; padding: 5px 10px; border: 2px solid #2B211A; border-radius: 8px; background: #FFFFFF; color: #2B211A;
+  font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap; box-shadow: 0 2px 8px rgba(43, 33, 26, .18); }
+.wd-uc-etiket, .wd-uc-katman line, .wd-uc-katman circle { animation: wd-uc-gel 220ms ease-out both; }
+@keyframes wd-uc-gel { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 760px) { .wd-uc-etiket { font-size: 12.5px; padding: 3px 7px; } }
+@media (prefers-reduced-motion: reduce) { .wd-uc-etiket, .wd-uc-katman line, .wd-uc-katman circle { animation: none; } }
 /* 3B kurulumda "İçini gör / Plastiği kapat" yok (Arda, 2026-10-05: "kaldır").
    SVG yedeğinde (hareket kapalı) düğme duruyor. */
 .wd-stage-wrap:has(> .wd-stage.s3b-acik) #wd-xray { display: none; }

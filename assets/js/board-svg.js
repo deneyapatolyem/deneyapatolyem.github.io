@@ -53,16 +53,23 @@
      noktalarda örnekler. 3B betikler (sahne3b, kart-sahne3b, kart3b) sabit sayı yazmaz, buradan
      okur. Kart yereli, port ÜSTTE: USB → GÜÇ/I2C → BUTON+RESET → RGB LED → çip → logo.
      Port aşağıdayken (resmî diyagram) BUTON solda, RESET sağda — yerelde tersi. */
+  /* 2026-12-24 (Arda: "site içerisindeki deneyap kartların hepsi şu anki yaptığın kart olacak"): kart artık giriş
+     gösterisindeki gerçekçi kart, GERÇEK oranında (20,32 x 50 mm; 15.4 birim = 2,54 mm). Kaynak blender/kart-gercek.py
+     ("konum" kipi bu sayıları basar). Pinlerin y'si eskisiyle aynı; gövde daralıp uzadı (eskiden x16..156, y26..294),
+     iki pin sırası breadboard'da tam 7 delik aralıkta (eskiden 8,5: üst sıra deliğe oturmuyordu). */
   var KONUM = {
-    usb: { x: 63, y: 17, w: 46, h: 36, agiz: [86, 17] },   // USB-C; ağız kart kenarından (26) 9 taşar
-    cip: { x: 73.4, y: 199.2, w: 42.4, h: 42.4 },          // ESP32-S2 QFN56
-    led: [86, 153.6],                                      // dahili RGB LED merceğinin merkezi
-    ledGovde: { x: 70.8, y: 139.1, w: 30.4, h: 29 },
-    guc: [70.7, 73.4],                                     // GÜÇ LED'i
-    buton: [108.6, 115],                                   // basma uçlarının merkezi
-    reset: [63.3, 115],
-    jst: { x: 19.7, y: 58.2, w: 25.9, h: 36.4 },           // I2C soketi
-    logo: [86, 274.5]
+    usb: { x: 59, y: 8.3, w: 54.2, h: 43.7, agiz: [86, 8.3] },   // USB-C; ağız kart kenarından (14.4) 6 taşar
+    cip: { x: 73.4, y: 199, w: 42.8, h: 42.8 },            // ESP32-S2 QFN56
+    led: [86.4, 153.6],                                    // dahili RGB LED merceğinin merkezi
+    ledGovde: { x: 71.2, y: 138.5, w: 30.3, h: 30.3 },
+    guc: [71.2, 70.4],                                     // GÜÇ LED'i
+    buton: [108.5, 117.2],                                 // basma uçlarının merkezi
+    reset: [64.1, 117.2],
+    jst: { x: 28.4, y: 56.7, w: 25.8, h: 36.4 },           // I2C soketi
+    logo: [86, 299.3],
+    govde: { x: 24.4, y: 14.4, w: 123.2, h: 303.1 },       // PCB
+    resim: { x: 16, y: 2, w: 140, h: 320 },                // deneyap-kart.webp'nin kapsamı
+    pinX: { sol: 32.3, sag: 139.6 }                        // iki pin sırası
   };
 
   var PIN_SOL = ['GND', '3V3', 'SD', 'SC', 'MC', 'MI', 'MO', 'D3', 'D2', 'TX', 'RX', 'EN'];
@@ -72,10 +79,10 @@
     var out = '';
     PIN_SOL.forEach(function (ad, i) {
       var key = rings && (ad === 'GND' || ad === 'MI') ? ' wd-pin-key' : '';
-      out += '<text x="23" y="' + (104.2 + i * PIN_ADIM + PIN_YARIM).toFixed(1) + '" class="wd-pin wd-pin-l' + key + '">' + ad + '</text>';
+      out += '<text x="28.7" y="' + (104.2 + i * PIN_ADIM + PIN_YARIM).toFixed(1) + '" class="wd-pin wd-pin-l' + key + '">' + ad + '</text>';
     });
     PIN_SAG.forEach(function (ad, i) {
-      out += '<text x="149" y="' + (58 + i * PIN_ADIM + PIN_YARIM).toFixed(1) + '" class="wd-pin">' + ad + '</text>';
+      out += '<text x="143.3" y="' + (58 + i * PIN_ADIM + PIN_YARIM).toFixed(1) + '" class="wd-pin wd-pin-r">' + ad + '</text>';
     });
     return out;
   }
@@ -101,16 +108,13 @@
        kutu tabanın ~4 birim üstünde. BUTON/RESET tuşların port tarafında (resmî diyagram),
        GÜÇ LED'inin port tarafında, DAHİLİ LED etiketi LED gövdesiyle çip arasında. */
     var out = '' +
-'<ellipse class="bsvg-golge" cx="86" cy="300" rx="62" ry="6" fill="#2b0f0c" opacity="0.18"/>' +
-/* Fiziksel gövde Blender render'ı (blender/deneyap.py): gerçek Mini v2 yerleşimi —
-   çentikli PCB, TTT logosu, ESP32-S2 çipi, kristal, RGB LED, tuşlar, I2C soketi,
-   USB-C, ~40 SMD, bakır yollar, lehimli pinler. Kapsam kart yerelinde x10..162,
-   y12..300. Yazılar, LED ışıkları, halkalar SVG'de kalır: ders mantığı onlara bağlı.
-   Arda (2026-10-14): "deneyap kart üzerindeki detayları arttır, görseldeki gibi". */
-'<image class="bsvg-render" href="assets/img/kart/deneyap-kart.webp" x="10" y="12" width="152" height="288" preserveAspectRatio="none"/>' +
+'<ellipse class="bsvg-golge" cx="86" cy="318" rx="56" ry="6" fill="#2b0f0c" opacity="0.18"/>' +
+/* Fiziksel gövde Blender render'ı (blender/kart-gercek.py: giriş gösterisindeki kartın aynısı). Pin adları, BUTON/RESET/GÜÇ,
+   ışıklar ve halkalar SVG'de: ders mantığı onlara bağlı, yeri gerçek karttaki baskının yeri. */
+'<image class="bsvg-render" href="assets/img/kart/deneyap-kart.webp" x="' + K.resim.x + '" y="' + K.resim.y + '" width="' + K.resim.w + '" height="' + K.resim.h + '" preserveAspectRatio="none"/>' +
 '<text x="' + (K.cip.x + K.cip.w / 2) + '" y="' + (K.cip.y + K.cip.h / 2 + 2) + '" class="wd-chiptext">ESP32-S2</text>' +
-'<text x="' + K.buton[0] + '" y="97" class="wd-boardlbl">BUTON</text>' +
-'<text x="' + K.reset[0] + '" y="97" class="wd-boardlbl">RESET</text>' +
+'<text x="' + K.buton[0] + '" y="98.5" class="wd-boardlbl">BUTON</text>' +
+'<text x="' + K.reset[0] + '" y="98.5" class="wd-boardlbl">RESET</text>' +
 (isiksiz ? '' : glowEl +
 '<circle' + ledIdAttr + ' cx="' + K.led[0] + '" cy="' + K.led[1] + '" r="10" fill="#f4f1ea"/>') +
 '<text x="' + K.led[0] + '" y="' + (K.ledGovde.y + K.ledGovde.h + 9.4) + '" class="wd-boardlbl' + ledLabelClass + '">DAHİLİ LED</text>' +
@@ -145,10 +149,10 @@ pinAdlari(rings);
          kartın dönüş yönüyle birlikte değişir, unutulursa yazı BAŞ
          AŞAĞI kalır (2026-09-22'de tam olarak bu oldu). */
       out += '' +
-'<text x="' + (opts.horizontal ? 4.1 : 2) + '" y="' + (opts.horizontal ? 156.8 : 187.3) +
-  '" class="wd-pin-alias"' + (opts.horizontal ? ' transform="rotate(90 4.1 156.8)"' : '') + '>= D5</text>' +
-'<circle class="wd-ring" id="wd-ring-d5" cx="20.5" cy="181.2" r="8.5"/>' +
-'<circle class="wd-ring" id="wd-ring-gnd" cx="20.5" cy="104.2" r="8.5"/>';
+'<text x="' + (opts.horizontal ? 15.9 : 14) + '" y="' + (opts.horizontal ? 156.8 : 187.3) +
+  '" class="wd-pin-alias"' + (opts.horizontal ? ' transform="rotate(90 15.9 156.8)"' : '') + '>MI = D5</text>' +
+'<circle class="wd-ring" id="wd-ring-d5" cx="32.3" cy="181.2" r="8.5"/>' +
+'<circle class="wd-ring" id="wd-ring-gnd" cx="32.3" cy="104.2" r="8.5"/>';
     }
 
     if (hotspots) {
@@ -219,27 +223,5 @@ pinAdlari(rings);
 '<tspan x="' + (K.ledGovde.x + K.ledGovde.w + 20) + '" y="' + (K.led[1] + 20) + '">Tıkla</tspan></text>';
   }
 
-  /* 3B kartlar için pin adı stili (Arda, 2026-10-05: "gerçekte pinin üstünde yazmakta"). Konum
-     2026-10-07'den beri 2B ile aynı (pinAdlari: pedin port tarafına göre üstü); 3B'de yalnız
-     yazı daha küçük. Eskiden burada ad pedin PORT tarafına (y −7.4) taşınıyordu: yazılar
-     180° dönünce o yan "pinin altı" oldu. */
-  var PIN_USTTE_STIL = '.wd-pin{font:700 5px Arial,sans-serif;fill:#f7e9e6;text-anchor:middle;dominant-baseline:central;opacity:.95}';
-  /* 3B yazı katmanlarının (sahne3b, kart-sahne3b, kart3b) TEK stil kaynağı: SVG resim olarak
-     tuvale çizilince sayfanın CSS'i (board-svg.css) ona ulaşmaz, stil içine gömülür.
-     Eskiden üç dosyada ayrı ayrı kopyasıydı (2026-10-05 temizlik). */
-  var STIL_3B =
-    '.wd-brand{font:700 9px Arial,sans-serif;fill:#fff;text-anchor:middle;letter-spacing:1px}' +
-    '.wd-brand-sub{font:600 5.5px Arial,sans-serif;fill:#f7e9e6;text-anchor:middle;letter-spacing:1.6px}' +
-    '.wd-chiptext{font:700 5px Arial,sans-serif;fill:#9aa0a8;text-anchor:middle;letter-spacing:.3px}' +
-    '.wd-boardlbl{font:700 5.5px Arial,sans-serif;fill:#f7e9e6;text-anchor:middle;opacity:.8}' +
-    PIN_USTTE_STIL +
-    /* Baskı port tarafından okunur (Arda, 2026-10-07): her yazı kendi ortasında 180° (bkz. board-svg.css). */
-    'text.wd-brand,text.wd-brand-sub,text.wd-chiptext,text.wd-boardlbl,text.wd-pin{transform-box:fill-box;transform-origin:center;transform:rotate(180deg)}';
-  /* 3B katmanlarının çağrısı korunuyor: konum artık 2B ile aynı, yalnız wd-pin-key vurgusu
-     (ders 1.2'nin halkası) 3B'de yok. */
-  function pinlerUstte(markup) {
-    return markup.replace(/ wd-pin-key/g, '');
-  }
-
-  global.BoardSVG = { groupMarkup: groupMarkup, pinlerUstte: pinlerUstte, STIL_3B: STIL_3B, KONUM: KONUM };
+  global.BoardSVG = { PIN_SOL: PIN_SOL, PIN_SAG: PIN_SAG, groupMarkup: groupMarkup, KONUM: KONUM };
 })(window);

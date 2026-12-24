@@ -17,7 +17,9 @@
    Veri (AracSahneleri[ad]): goruntu [en, boy] (px), taban (resim), katmanlar { parca: resim }, halkalar { ad: [x, y, cap] }
    (0..1; cap = halka çapı / görüntü eni), yakinlar { ad: [x, y, en, boy] } (0..1 kırpım kutusu), durumlar { ad: [parca …] }
    (kurulum başında görünen katmanlar), adimlar [{ ad, part, chip, ring, dugme, usb, yakin, gizle, hint, checkpoint }]
-   (kılavuzun montaj sırası). Görünürlük açık kurala bağlı: başlangıçta durumlar[baslangic]; seçili adım i'ye gelince
+   (kılavuzun montaj sırası). İsteğe bağlı yakinCekim { adım: { resim, uclar: [[x, y, yazı] …] } } (2026-12-23, Arda: "hangi uç nereye
+   takılıyor anlaşılsın"): adımın o anki hâlinin ayrı kameradan net çizimi; varsa kırpımın yerine geçer, uçların yazısı üstünde durur.
+   Görünürlük açık kurala bağlı: başlangıçta durumlar[baslangic]; seçili adım i'ye gelince
    (i ≤ adım) part görünür, gizle hayalet olur; başka hiçbir katman görünmez (seçilmeyen adımın parçası "önceden yapılmış"
    sayılmaz). İsteğe bağlı cipYerleri { çip: { katman: [x, y] } } (9.1; 0..1, çipin sol-orta noktası): metin dersten
    (mount'un cipler'i); çip o an görünen ilk katmanının yerinde, hiçbiri görünmüyorsa gizli. İsteğe bağlı breadboardYuz araç 3B'sinindir; bu 2B sahne okumaz.
@@ -145,9 +147,64 @@
       }
     }
 
+    /* Adımın net çekimi; aynı görüntüyü paylaşan adım (8.2'nin kutu-82'si) yakin adından bulur. */
+    function cekimi(a) { var c = S.yakinCekim || {}; return a ? c[a.ad] || c[a.yakin] || null : null; }
+    /* Kutu aktif halkanın karşı yarısında; halka büyükse (Kutu adımı) karşı yarı yetmez: alt köşeye iner, aracı örtmez. */
+    function kutuYeri(h) {
+      yakin.classList.toggle('is-sol', !!h && h[0] >= 0.5);
+      yakin.classList.remove('is-alt');
+      if (!h || !stage.clientWidth) return;
+      var W = stage.clientWidth, H = stage.clientHeight, r = (h[2] / 2 + 0.06) * W, x = h[0] * W, y = h[1] * H, l = yakin.offsetLeft, t = yakin.offsetTop;
+      yakin.classList.toggle('is-alt', l < x + r && l + yakin.offsetWidth > x - r && t < y + r && t + yakin.offsetHeight > y - r);
+    }
+
+    /* Net yakın çekim (yakinCekim): resim + kablonun uçlarındaki yazılar. Yazılar kutuya sığacak ilk boş yere dizilir. */
+    function cekimGoster(aktif, c) {
+      yakinIc.style.transform = '';
+      yakinIc.innerHTML = '<img src="' + kacis(c.resim) + '" alt="" draggable="false"><svg class="as-uc-cizgi" aria-hidden="true"></svg>' +
+        (c.uclar || []).map(function (u) { return '<span class="as-uc">' + kacis(u[2]) + '</span>'; }).join('');
+      yakin.setAttribute('data-yakin', aktif.ad);
+      yakin.classList.add('is-cekim');
+      yakin.hidden = false;
+      kutuYeri(aktif.ring && halkalar[aktif.ring]);
+      ucDiz();
+    }
+    function ucDiz() {
+      var a = current >= 0 && ADIMLAR[current], c = cekimi(a);
+      if (!c || yakin.hidden) return;
+      var W = yakinIc.clientWidth, H = yakinIc.clientHeight, dolu = [], cizgi = '';
+      if (!W) return;
+      var noktalar = (c.uclar || []).map(function (u) { return { x0: u[0] * W - 5, y0: u[1] * H - 5, x1: u[0] * W + 5, y1: u[1] * H + 5 }; });
+      Array.prototype.forEach.call(yakinIc.querySelectorAll('.as-uc'), function (e, i) {
+        var x = c.uclar[i][0] * W, y = c.uclar[i][1] * H, w = e.offsetWidth, h = e.offsetHeight, k = null, ilk = null;
+        [22, 46, 74].some(function (ara) {
+          return [[0, -1], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [-1, 0], [1, 0]].some(function (yon) {
+            var sx = x + yon[0] * (yon[1] ? w * 0.42 : w / 2 + ara) - w / 2, sy = y + yon[1] * (ara + h / 2) - h / 2;
+            var t = { x0: Math.max(4, Math.min(W - w - 4, sx)), y0: Math.max(4, Math.min(H - h - 4, sy)) };
+            t.x1 = t.x0 + w; t.y1 = t.y0 + h;
+            var bos = dolu.concat(noktalar).every(function (q) { return t.x1 + 3 < q.x0 || t.x0 - 3 > q.x1 || t.y1 + 3 < q.y0 || t.y0 - 3 > q.y1; });
+            ilk = ilk || t;
+            if (bos) k = t;
+            return bos;
+          });
+        });
+        k = k || ilk; dolu.push(k);
+        e.style.left = k.x0 + 'px'; e.style.top = k.y0 + 'px';
+        var ux = Math.max(k.x0 + 6, Math.min(k.x1 - 6, x)), uy = y < k.y0 ? k.y0 : (y > k.y1 ? k.y1 : y);
+        if (y >= k.y0 && y <= k.y1) ux = x < k.x0 ? k.x0 : k.x1;
+        cizgi += '<line x1="' + ux + '" y1="' + uy + '" x2="' + x + '" y2="' + y + '"/><circle cx="' + x + '" cy="' + y + '" r="4"/>';
+      });
+      yakinIc.querySelector('.as-uc-cizgi').innerHTML = cizgi;
+    }
+    var gozlemci = global.ResizeObserver ? new global.ResizeObserver(ucDiz) : null;
+    if (gozlemci) gozlemci.observe(yakin);
+
     /* Yakın çekim: adımın yakin'i varsa kutu açılır, içine taban + o an görünen katmanların kopyası, kırpım kutusu kutuyu
        doldurur (scale(1/en, 1/boy) translate(-x, -y)). Kutu aktif halkanın karşı yarısında: halkayı örtmez, sahne kıpırdamaz. */
     function yakinGoster(aktif) {
+      var cekim = cekimi(aktif);
+      if (cekim) { cekimGoster(aktif, cekim); return; }
+      yakin.classList.remove('is-cekim', 'is-alt');
       var k = aktif && aktif.yakin ? yakinlar[aktif.yakin] : null;
       if (!k) {
         yakin.hidden = true;
@@ -278,7 +335,7 @@
         tazeleCanli();
       },
       setCodeUploaded: function (v) { codeUploaded = !!v; },
-      destroy: function () { R.durdur(); container.innerHTML = ''; }
+      destroy: function () { if (gozlemci) gozlemci.disconnect(); R.durdur(); container.innerHTML = ''; }
     };
   }
 

@@ -1,0 +1,16 @@
+/* GİRİŞ GÖSTERİSİ (assets/js/giris-gosterisi.js). Sahne <html>'in doğrudan çocuğu: body'yi örten kurallar (kapi-bekliyor) onu
+   saklamaz. Zemin sitenin açık tema kremi (--color-bg), filmin ilk ve son karesinin ve menünün bıraktığı ekranın rengi; temaya göre DEĞİŞMEZ. */
+.gg { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #FFF8F0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.gg.is-gecis { background: transparent; pointer-events: none; }
+/* Menünün son karesindeki kart: aynı resim, aynı yer, aynı boy, aynı açı (nfc-menu/index.html git()). */
+.gg-kart { position: absolute; left: 50%; top: 50%; width: min(74vw, 50vh); transform: translate(-50%, -50%) rotate(-8deg); }
+.gg-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 180ms linear; }
+.gg-film.is-acik { opacity: 1; }
+/* Işık: LED'in olduğu yerden büyüyüp ekranı sayfanın zemin rengiyle doldurur. */
+.gg-isik { position: absolute; width: 100px; height: 100px; margin: -50px 0 0 -50px; border-radius: 50%; opacity: 0; will-change: transform;
+  background: radial-gradient(closest-side, var(--color-bg) 0 62%, color-mix(in srgb, var(--color-bg) 70%, transparent) 78%, transparent); }
+.gg-kelime { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font-family: 'Baloo 2', var(--font-heading, sans-serif); font-weight: 800;
+  line-height: 1; font-kerning: none; letter-spacing: 0; transform-origin: 0 0; will-change: transform; }
+/* Sahne sürerken alttaki giriş kartının kendi açılışı harcanmasın: ışık açılınca oynasın. */
+html.gg-suruyor .learner-gate-card, html.gg-suruyor .learner-gate-card > *, html.gg-suruyor .learner-gate-what-icon { animation-play-state: paused; }
+html.gg-suruyor .learner-gate-card, html.gg-suruyor .learner-gate-eyebrow { animation: none; }

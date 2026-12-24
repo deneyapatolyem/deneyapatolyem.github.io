@@ -212,6 +212,9 @@ function syncWiringToStep() {
 }
 
 function devreKuruldu() { return !!(wiring && wiring.isBuilt()); }
+/* Rehber şu an açık mı ("Çıkardım" / "Taktım" düğmesi ekranda). Kurulumu bitmiş çocuk Adım 3'e dönüp rehberi yeniden açabilir;
+   devreKuruldu() o turda da true kalır (kapı kapanmasın), ama odak rehberde durmalı. */
+function rehberSuruyor() { return !!document.querySelector('#wiringHero #wd-done:not([hidden])'); }
 function kutuphaneTamam() { return !ders.kutuphane || kutuphaneKuruldu; }
 
 function pinHaritasiHtml() {
@@ -631,9 +634,10 @@ function basaDon() {
 
   const odakHam = {
     3: {
-      // usbSonda (devam dersleri): önce rehber, kablo en son.
+      /* usbSonda (devam dersleri): önce rehber, kablo en son. Rehber ikinci kez açıkken de öyle (Arda 2026-12-23): yoksa ilk
+         adımdaki "Çıkardım" kabloyu çıkık sayınca ekran rehberin ortasında "Kabloyu tak" kutusuna kayıyordu. */
       sira: ders.usbSonda ? [
-        { s: '#wd-guide, #wd-done', bitti: devreKuruldu },
+        { s: '#wd-guide, #wd-done', bitti: () => devreKuruldu() && !rehberSuruyor() },
         { s: '#usbTak', bitti: '.is-on' }
       ] : [
         { s: '#usbTak', bitti: '.is-on' },

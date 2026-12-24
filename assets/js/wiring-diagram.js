@@ -16,7 +16,7 @@
    atlanır. file:// ile çalışır, build gerekmez.
 
    ÖLÇÜ NOTU (viewBox -172 -16 730 302 = VB_TABAN; kumanda kolu düzeninde
-   (6.1+) kadraj düzenden gelir, KOL_DUZEN; T1a'da sabit: laptop + breadboard + kol):
+   (6.1+) kadraj düzenden gelir, KOL_DUZEN; sabit: laptop + breadboard + kol):
      breadboard x 44..546, y 14..272 (BB_KUTU); orta kanal y 135..151
      güç rayları y 30/42 (üst) ve 244/256 (alt) — bu derste BOŞ
      sütunlar   x = 70 + i*15.4  (i = 0..29) — adım kartın pin adımıyla AYNI
@@ -33,7 +33,7 @@
      y 81.4 (SIRA_IC / SIRA_PIN)   — direnç, kabloların LED/direnç ucu
             (kartın dışındaki sütunlarda); kartın altında ise pin sırası
    Aynı sütundaki delikler bağlıdır; kartın pinleri de aynı sütunlarda:
-     D5 (kartta Mİ) COL[11] ; GND COL[6] — ÖLÇÜLDÜ; pin b'de, kablo a'da
+     D5 (kartta Mİ) COL[KART_SUT+8] ; GND COL[KART_SUT+3] — ÖLÇÜLDÜ; pin b'de, kablo a'da
      (GND artık Mİ'nın SOLUNDA: kart dönünce alt sıra ters çevrildi)
      LED anot COL[20] ; LED katot COL[22] ; direnç sağ ucu COL[26]
    ============================================================ */
@@ -66,26 +66,17 @@
   /* Sahnenin taban çerçevesi ve breadboard render'ı (svgMarkup). BB_KUTU: breadboard.webp'nin saydam olmayan
      kutusu, sahne biriminde (ÖLÇÜ NOTU); kumanda kolunun yeri buna göre (KOL_DUZEN). tests/test-modul6.mjs
      resmin alfa kutusundan denetler. */
-  var VB_TABAN = [-172, -16, 730, 302];
+  var VB_TABAN = [-220, -16, 778, 302];
   var BB_RESIM = [40, 10, 510, 266];
   var BB_KUTU = { x0: 44, y0: 14, x1: 546, y1: 272 };
 
-  /* Kartın yerleşimi: rotate(-90) sonrası kart -48..220 / 90..230
-     aralığında; aşağıdaki kaydırma ilk pin sütununu COL[3]'e, kartın
-     gövdesini de kanalın üstüne oturtuyor. Kart üst bloğun alt üç
-     sırasını ve alt bloğun tamamını KAPATIYOR — gerçekte de öyle;
-     serbest kalan iki üst sıra (66 ve 81.4) devrenin kurulduğu yer. */
-  /* KART_DY: kartin pin pedleri TAM bir delik sirasina otursun diye
-     OLCULEREK turetilir, asla tahminle yazilmaz.
-     2026-09-22 olcumu: kart 180 derece cevrildikten (port solda, D5
-     asagida) sonra pedin kart-yerel merkezi y=225.5 — yani pinler artik
-     kartin ALT kenarinda. `225.5 + KART_DY = 204.6` (SIRA_PIN, 'b')
-     -> KART_DY = -20.9. Govde boylece 69.1..209.1'de ve tek bos delik
-     'a' (220) govdenin 10.9 ALTINDA kaliyor.
-     Iki eski deger de bir delige OTURMUYORDU: -1.6 -> ped 92.9,
-     -13.1 -> ped 212.4. Ikisi de iki sira ARASINDA kaldi ve tester
-     dogru deligi bulamadi (Arda, 2026-09-20/21/22). */
-  var KART_DX = 132.2, KART_DY = -20.9;
+  /* Kartın yerleşimi (2026-12-24, gerçek oranlı kart). KART_SUT: port tarafındaki ilk pinin (5V) sütunu. Eskiden 3'tü;
+     gerçek kart 303 birim uzun, anten ucu 1.5'in ilk LED'inin deliğine (sütun 19) biniyordu, kart iki sütun sola alındı:
+     gövde x 41.8..344.9, port tahtanın sol kenarından taşar. Pinlerin sütunları buradan türer.
+     Pin sıraları yerelde x 32.3 ve 139.6: sahnede y 204.6 (b) ve 97.3 (h, 96.8). Gövde y 89.3..212.5.
+     BOŞ kalan delikler: altta a, üstte i ve j. Ölçerek türetilir: 246 − 32.3 + KART_DY = 204.6. */
+  var KART_SUT = 1;
+  var KART_DX = +(COL[KART_SUT] - 58 + 74).toFixed(1), KART_DY = -9.1;
   var SIRA_DIS = ROW_UP[0];      // 66   — LED bacakları, siyah kablo
   var SIRA_IC  = ROW_UP[1];      // 81.4 — kırmızı kablo, direnç
 
@@ -114,9 +105,9 @@
      MI'nın SOLUNDA. Eski değerler (D5=9, GND=14) dönüşten önceki düzenin
      kalıntısıydı ve kabloları yanlış pine takıyordu: sütun 9 = SC pini,
      sütun 14 = D2 pini (Arda: "kablolar başka pine takılı").
-     Doğrulama: #wd-ring-d5 sahne x'i sütun 11'e, #wd-ring-gnd sütun 6'ya
+     2026-12-24: kart iki sütun sola geldi; bugün #wd-ring-d5 sütun 9'a, #wd-ring-gnd sütun 4'e
      denk geliyor. */
-  var C_D5 = 11, C_GND = 6, C_ANOT = 20, C_KATOT = 22, C_DIRENC = 26;
+  var C_D5 = KART_SUT + 8, C_GND = KART_SUT + 3, C_ANOT = 20, C_KATOT = 22, C_DIRENC = 26;
 
   /* Kartı breadboard'a takma (Arda, 2026-10-14: "devre kurulumunda Deneyap'ı da breadboard'a takma
      kısmı gelsin; 1. adım eğitim kitinden çıkan kart breadboard'a takılsın"). Sıfırdan kurulan her
@@ -131,7 +122,7 @@
     ring: null,
     col: null,
     hint: 'Kartın pinleri orta kanalın iki yanına otursun.',
-    checkpoint: 'Bütün pinler delikte, USB-C girişi solda; kartın üstünde ve altında birer sıra boş delik kaldı.'
+    checkpoint: 'Bütün pinler delikte, USB-C girişi solda; kartın üstünde ve altında boş delik kaldı.'
   };
 
   /* DEVAM MODU (plan 2026-10-19 §4.1; 6.1, 6.2): ders önceki dersin devresi üstünde sürer.
@@ -204,9 +195,8 @@
      hareketi "tık" halkasını buralarda çiziyor. Kablolarda sıra önemli:
      [başlangıç, bitiş] — yolun çizildiği yönle aynı. */
   var TAK_DELIK = {
-    /* Kart: iki pin sırasının uç pinleri — üstte 5V..A0 (sütun 3..17, y 73.6 ölçüldü, bkz.
-       SIRA_UST_PIN), altta GND..EN (sütun 6..17, satır b). 3B kamera da buraya yaklaşır. */
-    'kart':         [[COL[3], 73.6], [COL[17], 73.6], [COL[6], ROW_DOWN[3]], [COL[17], ROW_DOWN[3]]],
+    /* Kart: iki pin sırasının uç pinleri: üstte 5V..A0 (satır h), altta GND..EN (satır b). 3B kamera da buraya yaklaşır. */
+    'kart':         [[COL[KART_SUT], ROW_UP[2]], [COL[KART_SUT + 14], ROW_UP[2]], [COL[C_GND], ROW_DOWN[3]], [COL[KART_SUT + 14], ROW_DOWN[3]]],
     'led':          [[COL[C_ANOT], SIRA_DIS], [COL[C_KATOT], SIRA_DIS]],
     'resistor':     [[COL[C_KATOT], SIRA_IC], [COL[C_DIRENC], SIRA_IC]],
     'jumper-red':   [[COL[C_D5], SIRA_KART], [COL[C_ANOT], SIRA_IC]],
@@ -214,20 +204,18 @@
   };
 
   /* Kartı takma işaretleri (2026-10-19; hareket.js KART_TAK/kartTak, sahne3b.js). Sahne koordinatı.
-       hedef — pinlerin GİRDİĞİ sıralar: b (alt 12 pin, sütun 6..17) ve i (üst 15 pin, sütun 3..17). Gerçek
-               tahtada üst sıra i'ye girer; modelde üst pinler 73.6'da (SIRA_UST_PIN, kanal 2 adım). Işık kart
-               gelmeden yanar, kart gelince örtülür; uzak sıranın iğneleri PCB'nin arkasında kalır: fark görünmez.
-       bos   — kartın altında ve üstünde BOŞ kalan sıralar: a ve j (rehberin kontrol sorusu).
+       hedef — pinlerin GİRDİĞİ sıralar: b (alt 12 pin) ve h (üst 15 pin). Işık kart gelmeden yanar, kart gelince örtülür.
+       bos   — kartın hemen altında ve üstünde BOŞ kalan sıralar: a ve i (rehberin kontrol sorusu).
        halka — "iki ucundan eşit bastır": port ucu (USB'nin 10 birim arkası; GÜÇ LED'inden 18.5 uzak) ve logo ucu,
                BoardSVG.KONUM'dan. */
   function delikSirasi(c0, c1, y) { var a = []; for (var c = c0; c <= c1; c++) a.push([COL[c], y]); return a; }
   function kartSahne(x, y) { return [+(y + KART_DX - 74).toFixed(1), +(KART_DY + 246 - x).toFixed(1)]; }   // rotate(-90 86 160) + translate
   var KU = global.BoardSVG && global.BoardSVG.KONUM;
-  var KART_HALKA = KU ? [[86, KU.usb.y + KU.usb.h + 10], KU.logo] : [];
+  var KART_HALKA = KU ? [[86, KU.usb.y + KU.usb.h + 10], [86, KU.logo[1] - 24]] : [];
   var KART_DELIK = {
-    hedef: delikSirasi(6, 17, ROW_DOWN[3]).concat(delikSirasi(3, 17, ROW_UP[1])),
-    bos: delikSirasi(6, 17, ROW_DOWN[4]).concat(delikSirasi(3, 17, ROW_UP[0])),
-    halka: KART_HALKA.map(function (p) { return kartSahne(p[0], p[1]); }),   // (121.2, 139.1), (332.7, 139.1)
+    hedef: delikSirasi(C_GND, KART_SUT + 14, ROW_DOWN[3]).concat(delikSirasi(KART_SUT, KART_SUT + 14, ROW_UP[2])),
+    bos: delikSirasi(C_GND, KART_SUT + 14, ROW_DOWN[4]).concat(delikSirasi(KART_SUT, KART_SUT + 14, ROW_UP[1])),
+    halka: KART_HALKA.map(function (p) { return kartSahne(p[0], p[1]); }),
     halkaYerel: KART_HALKA
   };
 
@@ -251,7 +239,7 @@
      bağlıdır" kuralı. Toplam kablo 4 — dk0030 malzeme listesiyle aynı.
      Zincirin geometrisi birincinin (DX2, DY2) kaydırılmışı; LED ve direnç
      çizimi TEK kaynaktan (ledIc/direncIc) geliyor. */
-  var C2_D6 = 10, C2_ANOT = 22, C2_KATOT = 24, C2_DIRENC = 28;
+  var C2_D6 = KART_SUT + 7, C2_ANOT = 22, C2_KATOT = 24, C2_DIRENC = 28;
   var DX2 = +(COL[C2_ANOT] - COL[C_ANOT]).toFixed(1);  // 30.8
   var DY2 = +(ROW_DOWN[0] - ROW_UP[0]).toFixed(1);   // 92.4: j → e, i → d
   var SIRA2_DIS = ROW_DOWN[0], SIRA2_IC = ROW_DOWN[1];
@@ -331,7 +319,7 @@
        kablo k      kartın pininden K+1 sütununa, LED'in KENDİ TARAFINDAN (aynı sütunun
                     bütün delikleri bağlı; 3B'de kablo LED'in arkasına dolanmasın,
                     Arda 2026-10-06 "estetik dursun"). D9 / D10 kartın ÜST kenarında
-                    (ölçüldü: sütun 6 / 7, pin y 73.6): pinin üstündeki boş delikten
+                    (KART_SUT+3 / +4, pin sırası h): pinin üstündeki boş delikten
                     (j) çıkar, rayların üstünden geçip LED'in arkasındaki j deliğine
                     iner. D5 (MI) / D6 (MC) kartın ALT kenarında: alttaki boş delikten
                     (a) çıkar, kartın altından sağa, K+1 sütunundan dümdüz yukarı
@@ -345,12 +333,12 @@
   /* Kablonun LED ucu: j / f. Devam dersinde TAŞINAN kablonun (eski verilirse) LED ucu eski kablonun deliğinde kalır
      (6.2, dk0070 §4.2: yalnız kart ucu taşınır; bkz. tasimaYolu). */
   function siraUc(pin, eski) { return SIRA_PINLER[eski || pin].ust ? ROW_UP[0] : ROW_UP[4]; }
-  var SIRA_UST_PIN = 73.6;                   // kartın üst pin sırası (ölçüldü)
-  var C_GND_UST = 5;
+  var SIRA_UST_PIN = ROW_UP[2];              // kartın üst pin sırası (h)
+  var C_GND_UST = KART_SUT + 2;
   var SIRA_PINLER = {                        // sütun, kartın hangi kenarında, kartta ne yazar
-    D5: { s: 11, ust: false, etiket: 'MI' }, D6: { s: 10, ust: false, etiket: 'MC' },
-    D9: { s: 6, ust: true, etiket: 'D9' }, D10: { s: 7, ust: true, etiket: 'D10' },
-    '3V3': { s: 4, ust: true, etiket: '3V3' }                       // Ders 3.1: butonun beslemesi
+    D5: { s: KART_SUT + 8, ust: false, etiket: 'MI' }, D6: { s: KART_SUT + 7, ust: false, etiket: 'MC' },
+    D9: { s: KART_SUT + 3, ust: true, etiket: 'D9' }, D10: { s: KART_SUT + 4, ust: true, etiket: 'D10' },
+    '3V3': { s: KART_SUT + 1, ust: true, etiket: '3V3' }                       // Ders 3.1: butonun beslemesi
   };
   function siraKatot(k) { return 19 + 3 * k; }        // kısa bacak + direnç sütunu
   function siraAnot(k) { return siraKatot(k) + 1; }   // uzun bacak + kablo sütunu
@@ -555,8 +543,8 @@
      75° (blender/trafik-modul.py DIK=1 → assets/img/kart/trafik-modul-dik.webp, 3B'de
      trafik.glb sahne3b.js'te ayağa kaldırılır). Dört ERKEK-ERKEK kablo, ikinci uçlar aynı
      sütunun modülün ÖNÜNDEKİ deliklerinde (aynı sütunun beş deliği bağlı):
-       GND  üst kenar GND (sütun 5, j)  → sütun 23, g     D9  üst kenar (sütun 6, j) → sütun 24, h
-       D6   alt kenar MC (sütun 10, a)  → sütun 25, f     D5  alt kenar MI (sütun 11, a) → sütun 26, f
+       GND  üst kenar GND (sütun 3, j)  → sütun 23, g     D9  üst kenar (sütun 4, j) → sütun 24, h
+       D6   alt kenar MC (sütun 8, a)   → sütun 25, f     D5  alt kenar MI (sütun 9, a) → sütun 26, f
      LED'ler .wd-led-sira grupları: desen, testler ve 3B ışığı 1.5'teki gibi çalışır. */
   var MODUL_PIN_SATIR = ROW_UP[1];                                  // i (81.4)
   var MODUL_SUTUN = { GND: 23, D9: 24, D6: 25, D5: 26 };            // modülde GND G Y R
@@ -872,10 +860,10 @@
     ekran: [[209.9, 54.6], [949.6, 152.3], [914.0, 612.9], [174.3, 515.2]],   // sol üst, sağ üst, sağ alt, sol alt
     kablo: [914.0, 831.5], kabloIleri: [964.3, 838.1]
   };
-  var LT_X = -236, LT_Y = -20, LT_W = 236;
+  var LT_X = -290, LT_Y = -20, LT_W = 236;
   /* laptop.webp'nin saydam olmayan kutusunun sağı ve altı (sahne birimi, 1B-3 ölçümü; tests/test-modul6.mjs
      resimden denetler). Kumanda kolunun B yerleşimi laptopun altına buna göre oturur. */
-  var LT_ALFA = { x1: -6.6, y1: 210.1 };
+  var LT_ALFA = { x1: -60.6, y1: 210.1 };
   function laptopNokta(q) { var s = LT_W / LAPTOP_2B.boy[0]; return [LT_X + q[0] * s, LT_Y + q[1] * s]; }
   /* Ekranın yerel çerçevesi (160 × 100) → sahne: render'daki eğik ekrana oturan afin matris (a b c d e f). */
   function laptopEkranMatris() {
@@ -913,11 +901,15 @@
      ≈ 8 birim yaklaşıyor, yatay giriş kısa bir S çiziyordu (T5 incelemesi §5 öneri 1, 2026-10-21): ikinci kontrol
      noktası 10 birim geriden ve 11 birim aşağıdan (y 150) geçer, kablo fişe aşağıdan kavisle girer. dx, dy: gölge
      ve parlama çizgisinin kayması. */
+  /* Kartın Type-C ağzı (sahne) ve fiş. FIS_K: fiş sokete göre ölçeklenir (fis_olcu.py 46 birimlik soket için; gerçek soket 54.2).
+     Çekikken fiş FIS_CEKIK kadar sola kayar (wiring-diagram.css .is-unplugged aynı sayı): metalin ucu ağızdan 6,7 birim dışarıda. */
+  var USB_AGIZ = KU ? kartSahne(KU.usb.agiz[0], KU.usb.agiz[1]) : [35.7, 150.9], FIS_K = KU ? KU.usb.w / 46 : 1.178, FIS_CEKIK = 47;
+  var USB_TAKILI = USB_AGIZ[0] - 41.2 * FIS_K;             // kablonun fişteki ucu
   function usbYol(bx, dx, dy) {
     var k = laptopNokta(LAPTOP_2B.kablo), ki = laptopNokta(LAPTOP_2B.kabloIleri);
     var ux = ki[0] - k[0], uy = ki[1] - k[1], L = Math.hypot(ux, uy);
-    var cekik = bx < 34;
-    var p = [k, [k[0] + ux / L * 24, k[1] + uy / L * 24], cekik ? [bx - 10, 150] : [bx - 18, 139.1], [bx, 139.1]];
+    var cekik = bx < USB_TAKILI;
+    var p = [k, [k[0] + ux / L * 24, k[1] + uy / L * 24], cekik ? [bx - 10, USB_AGIZ[1] + 11] : [bx - 18, USB_AGIZ[1]], [bx, USB_AGIZ[1]]];
     var f = function (q) { return sayi(q[0] + dx) + ' ' + sayi(q[1] + dy); };
     return 'M' + f(p[0]) + ' C ' + f(p[1]) + ' ' + f(p[2]) + ' ' + f(p[3]);
   }
@@ -930,7 +922,7 @@
      ("Taktım"; halka #wd-ring-i2c kartın ağzında). Devam dersinde ikisi rehberin adımı (kumandaAdimlari),
      kart ve 3.1'in devresi baştan takılı (bkz. DEVAM MODU).
      YER: kolun tezgahtaki yeri TEK yerde, KOL_SECILEN (ders verisinde yazılmaz). S1 görsel turunda (1B-3, 1B-4) dört aday,
-     kol panelinde yedi aday gerçek sayfada ölçüldü; SEÇİLEN T1a: breadboard'un sağında, gerçek boy, kablo
+     kol panelinde yedi aday gerçek sayfada ölçüldü; 2026-12-24'e kadar SEÇİLEN T1a (bugün Y270, aşağıda): breadboard'un sağında, gerçek boy, kablo
      breadboard'un altından, sahne küçülmez (kol paneli 2026-10-23, .superpowers/sdd/2026-10-19-yeni-dersler-6-9/
      kol-paneli/SECIM.md; Arda 2026-10-22: "kolun yerini filan sen ayarla, güzel okunaklı yere koyulsun").
      Seçilmeyen adaylar (A, A1, B, C) ve adresteki ?kol= karşılaştırma kancası 2026-10-24'te kaldırıldı (kodları
@@ -990,28 +982,25 @@
      KOL_PAY (bölgenin sol alt köşesi en solda, sol üst köşesi en üstte: ekran eğik), sağı kolun eteğinden, altı
      kablonun dibinden KOL_PAY. Bedeli sahnenin küçülmesi (kolsuz 6.1'e göre; ölçüler .superpowers/sdd/
      2026-10-19-yeni-dersler-6-9/task-1e-kadraj.md): geniş ekranda enden, 1024×768'de boydan.
-     Eski kayan kamera (2026-10-23/24): Güç'te kolsuz kadraj (VB_TABAN, laptop görünür), Çıkardım'da 620 ms kolun dar
-     kadrajına (T1_KAYAN: sahne küçülmez, laptop geniş ekranda dışarıda) kayar, kol kayma bitince iner. Geri almak
-     TEK SATIR: T1a'da "kadraj: T1_SABIT" yerine "kadraj: T1_KAYAN, kamera: true" (kamera() ve Hareket.kadraj duruyor).
-     Alanlar: s ölçek (gerçek boy 1), x kolun sol kenarı, dip kablonun dibi, r/rh U'nun köşeleri (kolU), soket
-     kablonun girdiği kol soketi ('alt': "Kumanda Kolu" kenarı), kadraj viewBox, kamera (isteğe bağlı) kolsuz
-     kadrajdan kadraja kayma, yerMetni rehber metnindeki {kolYeri}. Kolun yüksekliği (y) 10 cm'den çözülür. */
-  var T1_X = BB_KUTU.x1 + 4;
-  var T1_SAG = T1_X + KOL_ETEK + KOL_PAY;
+     Yer 2026-12-24'te Y270'e geçti (aşağıda); bu paragraftan bugün geçerli olan kablonun dibi ve kadraj kuralı. */
   var T1_UST = BB_KUTU.y0 - KOL_PAY;
   var T1_DIP = T1_UST + VB_TABAN[3] - KOL_PAY - KOL_YARI;
   var T1_ALT = T1_DIP + KOL_YARI + KOL_PAY;
   var T1_SOL = laptopEkranNokta(LT_BASLIK.x - LT_BASLIK.yariEn, LT_BASLIK.y)[0] - KOL_PAY;
   var T1_TEPE = Math.min(T1_UST, laptopEkranNokta(LT_BASLIK.x - LT_BASLIK.yariEn, LT_BASLIK.y - 0.72 * LT_BASLIK.boy)[1] - KOL_PAY);
-  var T1_SABIT = [T1_SOL, T1_TEPE, T1_SAG - T1_SOL, T1_ALT - T1_TEPE];
-  var T1_KAYAN = [T1_SAG - VB_TABAN[2], T1_UST, VB_TABAN[2], VB_TABAN[3]];
+  /* 2026-12-24 (gerçek oranlı kart): kart uzayınca iki sütun sola geçti, I2C soketi x 134.6'dan 102.3'e geldi. 10 cm kablo artık
+     breadboard'un sağında DİK duran kolun alt soketine yetişmiyor (T1a: en az 565 birim gerekiyor, kablo 546). Kol da motor sürücü
+     gibi (SURUCU_DUZEN.Y270) YATIK: 'ust' soketi ("DENEYAP" kenarı) breadboard'a bakar, kablo S ile girer (solaEgri). Yukarıdaki
+     T1a gerekçesinden kalanlar: sahnenin solu, üstü ve kablonun dibi (T1_*). Alanlar SURUCU_DUZEN'deki gibi. */
+  var SU_S_R = 1.5 * KOL_YARI;
+  var SU_S_X = BB_KUTU.x1 + 2 * SU_S_R - JST_KADRAJ[0] - KOL_AGIZ.ust[1];
   var KOL_DUZEN = {
-    T1a: { s: 1, x: T1_X, dip: T1_DIP, r: 0.5, rh: 0.15, soket: 'alt', kadraj: T1_SABIT, yerMetni: "breadboard'un sağına" }
+    Y270: { s: 1, rot: 270, soket: 'ust', x: SU_S_X, dip: T1_DIP, r: 0.5, rh: 0.15, yerMetni: "breadboard'un sağına" }
   };
   /* Kolun yeri TEK yerde (2026-10-24, Ders 6.2 talimatı §7.b): kol panelinin 2026-10-23 seçimi (Arda 2026-10-22 "kolun yerini
      filan sen ayarla"; kol-paneli/SECIM.md). Ders verisi yalnız "kumanda düzeni var" der (ders.kumanda); 6.1 ve 6.2 aynı yeri
      ve aynı sabit kadrajı buradan okur, veride yer yazılırsa mount onu yok sayar ve konsola yazar. */
-  var KOL_SECILEN = 'T1a';
+  var KOL_SECILEN = 'Y270';
   /* Kolun iki I2C soketi PCB'nin ALTINDA, iki kısa kenarın ortasında (resmî teknik resim, 1B-1): üstten bakan çocuk
      göremez. Rehber metnindeki {kolSoketi}: düzenin kablosunun girdiği soketin kenarı, o kenardaki baskıyla
      (kumanda-ust.webp: "Kumanda Kolu" alt kenarda, "DENEYAP" üst kenarda). Yer değişince metin de değişir.
@@ -1059,28 +1048,44 @@
   /* Kartın I2C soketinin ağzı (sahne): KONUM.jst'in −x kenarının ortası, kart dönüşümüyle. Ağız sahnede +y'ye
      (aşağı) bakar; fiş ona aşağıdan girer. Sabit yazılmaz: kart çizimi değişirse halka ve kablo onunla gelir. */
   function i2cAgzi() { return (KU && KU.jst) ? kartSahne(KU.jst.x, KU.jst.y + KU.jst.h / 2) : null; }
+  /* Ağzı sola bakan soketin (kol, M20) kablosu: P0'dan aşağı, breadboard'un altından sağına, S ile P3'e. */
+  function solaEgri(P0, P3, d) {
+    /* Ağız sola: breadboard'un altından sağına, orada S ile (çeyrek, dik parça, çeyrek; SU_S_R, bkz. SU_S_X) ağzın
+       yüksekliğine çıkar, fişin tel ucunda (P3) biter. Yükseklik iki yarıçaptan azsa (10 cm çözücüsünün denemeleri)
+       yarıçap ona iner, dipteki yatay yol uzar: boy yükseklikle sürekli ve artan kalır. Çeyrek kübikle (suYol'un k'si). */
+    var H = d.dip - P3[1], R = Math.max(0, Math.min(SU_S_R, H / 2)), xa = P3[0] - 2 * R, k = 0.552;
+    var parca = [[P0, [P0[0], P0[1] + (d.dip - P0[1]) * d.r], [P0[0] + (xa - P0[0]) * d.rh, d.dip], [xa, d.dip]]];
+    if (R > 0.01) {
+      var A = [xa + R, d.dip - R], B = [xa + R, P3[1] + R];
+      parca.push([[xa, d.dip], [xa + k * R, d.dip], [A[0], A[1] + k * R], A]);
+      if (A[1] - B[1] > 0.01) parca.push(kolDuz(A, B));
+      parca.push([B, [B[0], B[1] - k * R], [P3[0] - k * R, P3[1]], P3]);
+    }
+    return parca;
+  }
   function kolDuzeni(yer) {
     var d = KOL_DUZEN[yer], agizKart = i2cAgzi();
     if (!d || !agizKart) return null;
-    var s = d.s, yon = d.soket === 'alt' ? 1 : -1, ag = KOL_AGIZ[d.soket];
+    var F = suDondur(d.rot, d.soket === 'alt' ? [0, 1] : [0, -1]);          // kolun soketinin sahnedeki bakışı (dışa; Y270: sola)
     var G0 = [agizKart[0], agizKart[1] + JST_DIS];                          // fiş gövdesinin arka yüzü (tel başlar)
     var P0 = [agizKart[0], agizKart[1] - JST_KADRAJ[0]];                    // fiş görselinin tel ucu
-    var hedef = KABLO_BOY - (JST_IC + JST_DIS) * (1 + s);                  // iki uçta sokette + gövdede kalan
-    var uc = function (y) {
-      var agiz = [d.x + ag[0] * s, y + ag[1] * s];
-      return { agiz: agiz, G3: [agiz[0], agiz[1] + yon * JST_DIS * s], P3: [agiz[0], agiz[1] - yon * JST_KADRAJ[0] * s] };
+    var hedef = KABLO_BOY - (JST_IC + JST_DIS) * 2;                         // iki uçta sokette + gövdede kalan
+    var uc = function (ty) {
+      var T = suDuzenle(d, ty), agiz = T(KOL_AGIZ[d.soket]);
+      return { T: T, agiz: agiz, G3: [agiz[0] + F[0] * JST_DIS, agiz[1] + F[1] * JST_DIS],
+               P3: [agiz[0] - F[0] * JST_KADRAJ[0], agiz[1] - F[1] * JST_KADRAJ[0]] };
     };
-    var zincir = function (u, egri) { return [kolDuz(G0, P0)].concat(egri, [kolDuz(u.P3, u.G3)]); };
-    // Kolun yüksekliği 10 cm'den: U'nun dibi sabit (d.dip), kol yukarı çıktıkça kablo uzar. Üst sınır: kolun fiş
-    // ucu kablonun dibinin üstünde kalır (altında U tanımsız, boy yeniden uzar).
-    var yUst = Math.min(300, d.dip - (ag[1] - yon * JST_KADRAJ[0]) * s - 1);
-    var y = kolCoz(function (yy) { var u = uc(yy); return kolBoy(zincir(u, kolU(P0, u.P3, d.dip, d.r, d.rh))); }, -300, yUst, hedef, false);
-    var segs = zincir(uc(y), kolU(P0, uc(y).P3, d.dip, d.r, d.rh));
-    var orn = kolOrnekle(segs, 80);
-    var vb = d.kadraj.slice();                                           // kadraj düzenin kendisinden
-    return { yer: yer, yerMetni: d.yerMetni, soketMetni: KOL_SOKET_METNI[d.soket], s: s, x: d.x, y: y, yon: yon, agizKart: agizKart,
-             agizKol: uc(y).agiz, segs: segs, orn: orn, hedef: hedef, vb: vb, hiza: KOL_HIZA,
-             kamera: d.kamera ? { bas: VB_TABAN.slice(), son: vb.slice() } : null };
+    var zincir = function (u) { return [kolDuz(G0, P0)].concat(solaEgri(P0, u.P3, d), [kolDuz(u.P3, u.G3)]); };
+    // Kolun yüksekliği 10 cm'den: kol yukarı çıktıkça kablo uzar; üst sınır P3 kablonun dibinde.
+    var hi = d.dip - uc(0).P3[1], ty = kolCoz(function (t) { return kolBoy(zincir(uc(t))); }, hi - 500, hi, hedef, false), u = uc(ty);
+    if (Math.abs(kolBoy(zincir(u)) - hedef) > 0.5) return null;             // 10 cm yetmiyor: kart ya da kol yeri değişmiş, düzeni yeniden kur
+    var segs = zincir(u), orn = kolOrnekle(segs, 80);
+    var kose = [[0, 0], [KOL_ETEK, 0], [0, KOL_PCB[1]], [KOL_ETEK, KOL_PCB[1]]].map(u.T), xs = kose.map(function (p) { return p[0]; }), ys = kose.map(function (p) { return p[1]; });
+    var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), x1 = Math.max.apply(null, xs), y1 = Math.max.apply(null, ys);
+    var tepe = Math.min(T1_TEPE, y0 - KOL_PAY), o = u.T([0, 0]), ex = suDondur(d.rot, [1, 0]), ey = suDondur(d.rot, [0, 1]);
+    return { yer: yer, yerMetni: d.yerMetni, soketMetni: KOL_SOKET_METNI[d.soket], s: d.s, rot: d.rot, x: x0, y: y0, F: F, agizKart: agizKart,
+             matris: [ex[0], ex[1], ey[0], ey[1], o[0], o[1]],
+             agizKol: u.agiz, segs: segs, orn: orn, hedef: hedef, vb: [T1_SOL, tepe, x1 + KOL_PAY - T1_SOL, Math.max(T1_ALT, y1 + KOL_PAY) - tepe], hiza: KOL_HIZA, kamera: null };
   }
   // Tek telin şeridi: merkez çizgiden ofs uzakta, yarı eni yari; ölçek boyca 1'den kolun ölçeğine iner (s; T1a'da 1).
   function kolSerit(orn, s, ofs, yari) {
@@ -1092,6 +1097,9 @@
     });
     return 'M' + sol.join(' L') + ' L' + sag.reverse().join(' L') + ' Z';
   }
+  /* Fiş görseli ağızdan dışa (yerel −x) uzanır: yerel −x, soketin bakış yönü F'ye gelsin. 2026-12-24: sürücüde açı 180° tersti,
+     fiş M20'nin altında kalıyor, kablo ile kart arasında boşluk görünüyordu. */
+  function fisAcisi(F) { return Math.round(Math.atan2(-F[1], -F[0]) * 180 / Math.PI) || 0; }
   function kolFis(agiz, aci, s) {
     return '<g transform="translate(' + kolSayi(agiz[0]) + ' ' + kolSayi(agiz[1]) + ') rotate(' + aci + ')' + (s !== 1 ? ' scale(' + s + ')' : '') + '">' +
       '<image href="assets/img/kart/jst-fis-ust.webp" x="' + JST_KADRAJ[0] + '" y="' + JST_KADRAJ[1] + '" width="' + JST_KADRAJ[2] +
@@ -1122,7 +1130,7 @@
         '" data-agiz-kol="' + D.agizKol.map(kolSayi).join(' ') + '" data-agiz-kart="' + D.agizKart.map(kolSayi).join(' ') + '">' +
       '<g class="wd-part" id="wd-part-kablo-i2c" data-part="kablo-i2c">' +
         // Fişler önce: SVG teli fiş gövdesinin arka yüzünden başlar, görseldeki telin üstüne biner.
-        kolFis(D.agizKol, D.yon === 1 ? -90 : 90, s) +     // kolun fişi: modülün görseli bunun üstüne biner (ALT yüz)
+        kolFis(D.agizKol, fisAcisi(D.F), s) +     // kolun fişi: modülün görseli bunun üstüne biner (ALT yüz)
         kolFis(D.agizKart, -90, 1) +
         '<path d="' + kolSerit(D.orn, s, 0, KOL_YARI) + '" fill="#000" opacity="0.10" transform="translate(0.8 1.2)"/>' +
         tel +
@@ -1130,12 +1138,14 @@
         '<path id="wd-path-i2c" class="wd-kalem-yolu" d="' + merkez + '" fill="none" stroke="none"/>' +
       '</g>' +
       '<g class="wd-part wd-drop" id="wd-part-kumanda" data-part="kumanda">' +
-        '<image class="wd-kumanda-render" href="assets/img/kart/kumanda-ust.webp" x="' + kolSayi(D.x + k[0] * s) + '" y="' + kolSayi(D.y + k[1] * s) +
+        // Kolun dönüşü ve yeri hiç oynamayan bu grupta (takma hareketi dıştaki #wd-part-kumanda'da); 3B de buradan okur.
+        '<g class="wd-kumanda-yer" transform="matrix(' + D.matris.map(kolSayi).join(' ') + ')">' +
+        '<image class="wd-kumanda-render" href="assets/img/kart/kumanda-ust.webp" x="' + kolSayi(k[0] * s) + '" y="' + kolSayi(k[1] * s) +
           '" width="' + kolSayi(k[2] * s) + '" height="' + kolSayi(k[3] * s) + '" preserveAspectRatio="none"/>' +
         /* Kodun deseni kolu itince (desen[].kol 'itik' → .is-kol-itik, Ders 6.2) kol başlığını çepeçevre saran YÖNSÜZ halka:
            eksen KOL_EKSEN, yarıçap eteğin 4 birim dışı. Yön gösterilmez (6.2 yön iddia etmez); başka hâlde gizli (CSS). */
-        '<circle class="wd-kol-itik" cx="' + kolSayi(D.x + KOL_EKSEN[0] * s) + '" cy="' + kolSayi(D.y + KOL_EKSEN[1] * s) +
-          '" r="' + kolSayi((KOL_ETEK - KOL_EKSEN[0]) * s + 4) + '" fill="none"/>' +
+        '<circle class="wd-kol-itik" cx="' + kolSayi(KOL_EKSEN[0] * s) + '" cy="' + kolSayi(KOL_EKSEN[1] * s) +
+          '" r="' + kolSayi((KOL_ETEK - KOL_EKSEN[0]) * s + 4) + '" fill="none"/></g>' +
       '</g>' +
       i2cHalkaMarkup(D.agizKart) +
     '</g>';
@@ -1223,8 +1233,6 @@
      boyunda, ağız kenardan KOL_AGIZ.ust[1] içeride (Y90'ın 'alt' soketi dönüşten sonra aynı yerde). R4-A 11-01: ilk taslağın
      S'si (kübik, x = BB_KUTU.x1 + 54) 29 birimde 79 birim yükseliyordu; uçlarında yarıçap 3,9 < yarı en 11,5 (iki tel
      katlanıyordu), şerit breadboard'un köşesine biniyordu. */
-  var SU_S_R = 1.5 * KOL_YARI;
-  var SU_S_X = BB_KUTU.x1 + 2 * SU_S_R - JST_KADRAJ[0] - KOL_AGIZ.ust[1];
   /* Yer (talimat §6.6): üç aday gerçek sayfada ölçüldü, çakışmasızların en az küçüleni Y270 seçildi; seçilmeyenlerin (Y90:
      yatay, ağız ('alt' soket) sola, aynı küçülme ama sahne daha uzun; D1: dik, kolun T1a yeri, VM/GND breadboard'a bakar, çakışma)
      ölçüleri task-4-report.md §2–§4'te, Arda'nın ekran görüntüleri robot-ortak-gorsel/altyapi'de; kodları R4-B'de silindi (6.1
@@ -1260,18 +1268,7 @@
     };
     var egri = function (u) {
       if (F[1] === 1) return kolU(P0, u.P3, d.dip, d.r, d.rh);                 // ağız aşağı: kolun U'su
-      /* Ağız sola: breadboard'un altından sağına, orada S ile (çeyrek, dik parça, çeyrek; SU_S_R, bkz. SU_S_X) ağzın
-         yüksekliğine çıkar, fişin tel ucunda (P3) biter. Yükseklik iki yarıçaptan azsa (10 cm çözücüsünün denemeleri)
-         yarıçap ona iner, dipteki yatay yol uzar: boy yükseklikle sürekli ve artan kalır. Çeyrek kübikle (suYol'un k'si). */
-      var H = d.dip - u.P3[1], R = Math.max(0, Math.min(SU_S_R, H / 2)), xa = u.P3[0] - 2 * R, k = 0.552;
-      var parca = [[P0, [P0[0], P0[1] + (d.dip - P0[1]) * d.r], [P0[0] + (xa - P0[0]) * d.rh, d.dip], [xa, d.dip]]];
-      if (R > 0.01) {
-        var A = [xa + R, d.dip - R], B = [xa + R, u.P3[1] + R];
-        parca.push([[xa, d.dip], [xa + k * R, d.dip], [A[0], A[1] + k * R], A]);
-        if (A[1] - B[1] > 0.01) parca.push(kolDuz(A, B));
-        parca.push([B, [B[0], B[1] - k * R], [u.P3[0] - k * R, u.P3[1]], u.P3]);
-      }
-      return parca;
+      return solaEgri(P0, u.P3, d);
     };
     var zincir = function (u) { return [kolDuz(G0, P0)].concat(egri(u), [kolDuz(u.P3, u.G3)]); };
     /* M20'nin yüksekliği 10 cm'den: fişin ucu (P3) dibin üstünde kaldıkça, M20 yukarı çıktıkça kablo uzar. P3'ün y'si ty ile
@@ -1383,7 +1380,7 @@
         '" data-dondur="' + D.rot + '" data-soket="' + D.soket + '" data-agiz-surucu="' + D.agizSurucu.map(kolSayi).join(' ') +
         '" data-agiz-kart="' + D.agizKart.map(kolSayi).join(' ') + '">' +
       '<g class="wd-part" id="wd-part-kablo-i2c-surucu" data-part="kablo-i2c-surucu">' +
-        kolFis(D.agizSurucu, aci(D.F), 1) +
+        kolFis(D.agizSurucu, fisAcisi(D.F), 1) +
         kolFis(D.agizKart, -90, 1) +
         '<path d="' + kolSerit(D.orn, s, 0, KOL_YARI) + '" fill="#000" opacity="0.10" transform="translate(0.8 1.2)"/>' +
         tel +
@@ -1407,7 +1404,7 @@
   /* Takma işaretleri: sürücü masaya konur (tık yok; 3B yeri WiringDiagram.SURUCU); kablonun kalemi kartın ağzından sürücünün
      ağzına; tellerin kalemi girişten kenara. */
   function surucuTakDelik(D) {
-    TAK_DELIK['surucu'] = [];
+    TAK_DELIK['surucu'] = []; ucNoktalari.girisler = D.girisler;
     TAK_DELIK['kablo-i2c-surucu'] = [D.agizKart.slice(), D.agizSurucu.slice()];
     TAK_DELIK['motor-kablo'] = [D.girisler['BO+'].p.slice(), D.teller['BO+'].uc.slice()];
     TAK_DELIK['guc-kablosu'] = [D.girisler.VM.p.slice(), D.teller.VM.uc.slice()];
@@ -1556,27 +1553,25 @@ laptopMarkup() +
    koparirdı — iki eğri ayrı çiziliyor, CSS birini gösteriyor. */
 '  <g id="wd-usb">' +
 '    <g class="wd-usb-on">' +
-'      <path d="' + usbYol(34, 1, 1) + '" stroke="#000000" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.14"/>' +
-'      <path id="wd-usb-path" d="' + usbYol(34, 0, 0) + '" stroke="url(#wd-cableGrad)" stroke-width="6.5" fill="none" stroke-linecap="round"/>' +
-'      <path d="' + usbYol(34, -0.6, -1.6) + '" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.6"/>' +
+'      <path d="' + usbYol(USB_TAKILI, 1, 1) + '" stroke="#000000" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.14"/>' +
+'      <path id="wd-usb-path" d="' + usbYol(USB_TAKILI, 0, 0) + '" stroke="url(#wd-cableGrad)" stroke-width="6.5" fill="none" stroke-linecap="round"/>' +
+'      <path d="' + usbYol(USB_TAKILI, -0.6, -1.6) + '" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.6"/>' +
 '    </g>' +
 '    <g class="wd-usb-off">' +
-'      <path d="' + usbYol(-6, 1, 1) + '" stroke="#000000" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.14"/>' +
-'      <path d="' + usbYol(-6, 0, 0) + '" stroke="url(#wd-cableGrad)" stroke-width="6.5" fill="none" stroke-linecap="round"/>' +
-'      <path d="' + usbYol(-6, -0.6, -1.6) + '" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.6"/>' +
+'      <path d="' + usbYol(USB_TAKILI - FIS_CEKIK, 1, 1) + '" stroke="#000000" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.14"/>' +
+'      <path d="' + usbYol(USB_TAKILI - FIS_CEKIK, 0, 0) + '" stroke="url(#wd-cableGrad)" stroke-width="6.5" fill="none" stroke-linecap="round"/>' +
+'      <path d="' + usbYol(USB_TAKILI - FIS_CEKIK, -0.6, -1.6) + '" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.6"/>' +
 '    </g>' +
 '    <g id="wd-usb-plug">' +
-/* Kartın Type-C soketi gerçek oranında (BoardSVG.KONUM.usb, 46 birim): yatayda x 75.2..111.2, y 116.1..162.1
-   (merkez 139.1), ağız x 75.2 (42.95 birim). Fiş blender/fis_olcu.py B ölçüsünde, 3B ile aynı (2026-10-19, Arda:
-   "porta giren kısım çok büyük"; 2026-10-20: "kartın üstündeki type-c port gerçek type-c portu olsun"):
-   - Gövde x 33.2..75.2, y 114.1..164.1 (50; soket 46, oran 1.09), ön yüzü ağızda. Kablo x 34'te biter (gövdenin
-     0.8 içinde).
-   - Metal gerçek Type-C kabuğu (fis_olcu.py dil 34.25 × 42.5): x 75.2..109.45, y 117.85..160.35. Gerçek fiş gibi
-     takılıyken TAMAMI soketin içinde; kart fişten SONRA çizildiği için görünmez (test-wiring: metalin ortasında en
-     üstte kart). Yalnız çekikken (−40, wiring-diagram.css) görünür, ucu ağızdan 5.75 birim dışarıda. */
-'      <rect x="75.2" y="117.85" width="34.25" height="42.5" rx="2.4" fill="#B9C0C9" stroke="#7D8791" stroke-width="1"/>' +
-'      <rect x="33.2" y="114.1" width="42" height="50" rx="6" fill="url(#wd-plugGrad)" stroke="#727d89" stroke-width="1.5"/>' +
-'      <rect x="37.2" y="118" width="34" height="7" rx="3" fill="#ffffff" opacity="0.35"/>' +
+/* Fiş blender/fis_olcu.py ölçüsünde, sokete göre büyütülmüş (FIS_K); yerel orijin soketin ağzı.
+   - Gövde 42 x 50, ön yüzü ağızda; kablo gövdenin 0.8 içinde biter.
+   - Metal gerçek Type-C kabuğu (dil 34.25 x 42.5). Takılıyken TAMAMI soketin içinde; kart fişten SONRA çizildiği için
+     görünmez (test-wiring: metalin ortasında en üstte kart). Yalnız çekikken görünür. */
+'      <g transform="translate(' + sayi(USB_AGIZ[0]) + ' ' + sayi(USB_AGIZ[1]) + ') scale(' + (+FIS_K.toFixed(4)) + ')">' +
+'      <rect x="0" y="-21.25" width="34.25" height="42.5" rx="2.4" fill="#B9C0C9" stroke="#7D8791" stroke-width="1"/>' +
+'      <rect x="-42" y="-25" width="42" height="50" rx="6" fill="url(#wd-plugGrad)" stroke="#727d89" stroke-width="1.5"/>' +
+'      <rect x="-38" y="-21.1" width="34" height="7" rx="3" fill="#ffffff" opacity="0.35"/>' +
+'      </g>' +
 '    </g>' +
 '    <circle class="wd-data" r="4">' +
 '      <animateMotion dur="1.9s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#wd-usb-path"/></animateMotion>' +
@@ -1749,7 +1744,7 @@ ledIc() +
     return '<rect x="44" y="14" width="502" height="258" rx="14" fill="#FBF6EC" stroke="#E3D4BC" stroke-width="1.5"/>' +
       '<rect x="52" y="' + KANAL_Y + '" width="486" height="' + KANAL_H + '" rx="6" fill="#EADCC4"/>' +
       holes() +
-      '<rect x="' + (KART_DX - 48) + '" y="' + (KART_DY + 90) + '" width="268" height="140" rx="6" fill="#A81F18"/>';
+      '<rect x="' + sayi(KU.govde.y + KART_DX - 74) + '" y="' + sayi(KART_DY + 246 - KU.govde.x - KU.govde.w) + '" width="' + KU.govde.h + '" height="' + KU.govde.w + '" rx="6" fill="#A81F18"/>';
   }
 
   /* Bir sütunu boyar: "bu delikler birbirine bağlı" mesajı. Asıl
@@ -2287,7 +2282,7 @@ ledIc() +
       var o = { gecikme: gecikme || 0 }, K = kolD.kamera ? kolD.kamera.son : kolD.vb, r = svg.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
         var gorBoy = Math.max(K[3], K[2] * r.height / r.width);
-        var bosluk = kolD.y + KOL_KADRAJ[1] * kolD.s - (K[1] - (gorBoy - K[3]) / 2);
+        var bosluk = kolD.y - (K[1] - (gorBoy - K[3]) / 2);
         o.dusus = Math.max(8, Math.min(42, bosluk / 1.16));
       }
       return o;
@@ -2338,7 +2333,7 @@ ledIc() +
           /* Takma hareketi (hareket.js, anime.js): bacaklar deliklerin
              üstüne gelir, bastırılır, delikte "tık" halkası; kabloda
              ucunda kalem. Kapalıysa no-op ve CSS yerleşmesi oynar.
-             Kart için Hareket.tak çağrılmaz: tik 73.6'ya (iki delik arası) düşmesin, sütun dalgası j'den
+             Kart için Hareket.tak çağrılmaz: tik kartın altında kalmasın, sütun dalgası j'den
              başlamasın; kartın kendi takması (kartTak) hedef/boş sıra ışığı ve iki uç halkasıyla. */
           if (global.Hareket) {
             var takHareket = function () {
@@ -2502,7 +2497,34 @@ ledIc() +
       }
     }
 
+    /* Uç etiketleri: seçili adımın kablosu takılıyken iki ucunda; devre bitince ("Taktım"dan sonra) kalkar. 3B açıksa yeri sahne3b
+       her karede yazar (svg.ucEtiket), değilse burada SVG matrisinden. */
+    var ucKat = ucKatmani(root.querySelector('#wd-stage'));
+    svg.ucEtiket = ucKat;
+    function ucYerlestir2B() {
+      var stage = root.querySelector('#wd-stage'), a = ucKat.ad;
+      if (!a || stage.classList.contains('s3b-acik')) return;
+      var m = svg.getScreenCTM(), r = svg.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (!m || !r.width) return;
+      ucKat.yerlestir(ucNoktalari(a).map(function (p) { return p && [m.a * p[0] + m.c * p[1] + m.e - r.left, m.b * p[0] + m.d * p[1] + m.f - r.top]; }),
+        r.width, r.height, r.left - s.left + stage.scrollLeft, r.top - s.top + stage.scrollTop);
+    }
+    if (global.ResizeObserver) new ResizeObserver(ucYerlestir2B).observe(svg);
+    function ucTazele() {
+      var a = current >= 0 ? ADIMLAR[current] : null, ad = null, yz = [], renk = null;
+      if (a && !(current === ADIMLAR.length - 1 && R.kuruldu() && !R.acik())) [].concat(a.part || []).forEach(function (p) {
+        var e = svg.querySelector('#wd-part-' + p), tel = e && e.querySelector('.wd-wire, .wd-kalem-yolu');
+        if (ad || !tel || !TAK_DELIK[p]) return;
+        yz = ucNoktalari(p).map(function (_, i) { return ucYazisi(p, i, svg); });
+        if (yz.some(Boolean)) { ad = p; renk = /^#/.test(tel.getAttribute('stroke') || '') ? tel.getAttribute('stroke') : null; }
+      });
+      ucKat.goster(ad, yz, renk, ad && !UC_OZEL[ad] ? ucNoktalari(ad).map(function (p) {
+        var y = delikYeri(p); return y.b === 'alt' || (y.b === 'ust' && p[1] > ROW_UP[0] + 1);
+      }) : null);
+      ucYerlestir2B(); [80, 760].forEach(function (t) { setTimeout(ucYerlestir2B, t); });   // kadraj kayması (6.x) bitince
+    }
+
     function tazeleCanli() {
+      ucTazele();
       var done = current === ADIMLAR.length - 1;
       /* Ders 1.4: ikinci LED ancak YENİ kod yüklenince yanar (kartta
          1.3'ün kodu duruyorken D6'ya sinyal gitmez). Birinci zincir hep
@@ -2670,7 +2692,7 @@ ledIc() +
     };
   }
 
-  /* KUMANDA: kumanda kolu düzeni (6.1+). YERLER düzenin yerleri (bugün yalnız T1a), SECILEN derslerin kullandığı yer (tek yer,
+  /* KUMANDA: kumanda kolu düzeni (6.1+). YERLER düzenin yerleri (bugün yalnız Y270), SECILEN derslerin kullandığı yer (tek yer,
      KOL_SECILEN), duzen(yer) yerleşimin kendisi (kol, ağızlar, kablonun hedef boyu, viewBox; 3B ve testler okur), OLCU
      kaynaklarından aktarılan ölçüler (tests/test-modul6.mjs resimlerin alfa kutusuyla denetler; kolEksen 6.2'nin halkası). */
   var KUMANDA = {
@@ -2679,7 +2701,7 @@ ledIc() +
     duzen: function (yer) {
       var D = kolDuzeni(yer);
       /* soket: kablonun girdiği kol soketi (KOL_DUZEN; 3B kol ucu glb'nin i2c_<soket> düğümünden okur, Ders 6.x 3B). */
-      return D && { yer: D.yer, yerMetni: D.yerMetni, soketMetni: D.soketMetni, s: D.s, x: D.x, y: D.y, agizKart: D.agizKart.slice(),
+      return D && { yer: D.yer, yerMetni: D.yerMetni, soketMetni: D.soketMetni, s: D.s, rot: D.rot, x: D.x, y: D.y, matris: D.matris.slice(), agizKart: D.agizKart.slice(),
         agizKol: D.agizKol.slice(), hedef: D.hedef, vb: D.vb.slice(), hiza: D.hiza, soket: KOL_DUZEN[yer].soket,
         kamera: D.kamera && { bas: D.kamera.bas.slice(), son: D.kamera.son.slice(), hiza: D.hiza } };
     },
@@ -2711,6 +2733,118 @@ ledIc() +
     CIPLER: SURUCU_CIP
   };
 
+  /* ---- KABLO UCU ETİKETLERİ (Arda, 2026-12-23: "hangi ucun nereye takıldığı") ----
+     Takılan kablonun iki ucunda ne olduğu yazar: "Kart: MI (D5)" / "LED'in uzun bacağı (+)". Metin elle YAZILMAZ: ucun girdiği
+     delikten bulunur (kartın o sütundaki pini ya da aynı sütuna takılı parça; aynı sütunun beş deliği bağlı). Çizimde kablo
+     yanlış delikteyse etiket de onu söyler (tests/test-kablo.mjs "uç etiketleri"). */
+  var UC_OZEL = {
+    'kablo-i2c': ['Kart: I2C soketi', 'Kumanda kolu: I2C soketi'],
+    'kablo-i2c-surucu': ['Kart: I2C soketi', 'Motor sürücü: I2C soketi'],
+    // Tel tel (7.1): her telin sürücüdeki vidası; öbür uçları kadrajın dışında, oradaki çip söyler.
+    'motor-kablo': ['AO +', 'AO −', 'BO +', 'BO −'],
+    'guc-kablosu': ['VM: kırmızı tel', 'GND: siyah tel']
+  };
+  var UC_GIRIS = { 'motor-kablo': ['AO+', 'AO-', 'BO+', 'BO-'], 'guc-kablosu': ['VM', 'GND'] };
+  function ucNoktalari(ad) { return UC_GIRIS[ad] && ucNoktalari.girisler ? UC_GIRIS[ad].map(function (g) { return ucNoktalari.girisler[g].p; }) : TAK_DELIK[ad] || []; }
+  var UC_ONCE = { 'guc-kablosu': [[-1, 0], [0, -1]] };   // yan yana iki vida: biri solda, biri üstte (çizgiler kesişmesin)
+  var PIN_TAKMA = { MI: 'MI (D5)', MC: 'MC (D6)' };
+  function yakin(a, b) { return Math.abs(a - b) < 0.6; }
+  function delikYeri(p) {
+    var c = -1, i;
+    for (i = 0; i < COL.length; i++) if (yakin(COL[i], p[0])) c = i;
+    if (yakin(p[1], RAIL_UP[0]) || yakin(p[1], RAIL_DOWN[0])) return { s: c, b: 'ray+' };
+    if (yakin(p[1], RAIL_UP[1]) || yakin(p[1], RAIL_DOWN[1])) return { s: c, b: 'ray-' };
+    return { s: c, b: p[1] < KANAL_Y + KANAL_H / 2 ? 'ust' : 'alt' };
+  }
+  /* svg verilirse yalnız o sahnede çizili parçalar aranır (TAK_DELIK'te başka derslerin adları da durur). */
+  function ucYazisi(ad, i, svg) {
+    if (UC_OZEL[ad]) return UC_OZEL[ad][i];
+    var d = TAK_DELIK[ad]; if (!d || !d[i]) return null;
+    var y = delikYeri(d[i]), B = global.BoardSVG || {};
+    if (y.b === 'ray-') return 'Eksi (−) sırası, mavi çizgi';
+    if (y.b === 'ray+') return 'Artı (+) sırası, kırmızı çizgi';
+    if (y.s < 0) return null;
+    var pin = y.b === 'ust' ? (B.PIN_SAG || [])[y.s - KART_SUT] : (B.PIN_SOL || [])[y.s - KART_SUT - 3];
+    if (pin) return 'Kart: ' + (PIN_TAKMA[pin] || pin);
+    var var_ = function (a) { return !svg || !!svg.querySelector('#wd-part-' + a); }, cok = function (re) { return Object.keys(TAK_DELIK).filter(function (a) { return re.test(a) && var_(a); }).length > 1; };
+    var sira = function (a) { return (/(\d+)$/.exec(a) || [0, '1'])[1] + '. '; };
+    var bul = function (re) {
+      for (var a in TAK_DELIK) {
+        if (!re.test(a) || !var_(a)) continue;
+        for (var j = 0; j < TAK_DELIK[a].length; j++) {
+          var k = delikYeri(TAK_DELIK[a][j]);
+          if (k.s === y.s && k.b === y.b) return { ad: a, j: j };
+        }
+      }
+      return null;
+    };
+    if (TAK_DELIK.modul && var_('modul')) {
+      for (var mp in MODUL_SUTUN) if (MODUL_SUTUN[mp] === y.s && y.b === 'ust') return 'Modül: ' + { GND: 'GND', D9: 'G (yeşil)', D6: 'Y (sarı)', D5: 'R (kırmızı)' }[mp];
+    }
+    var b = bul(/^led(-?\d+)?$/);
+    if (b) return (cok(/^led(-?\d+)?$/) ? sira(b.ad) : '') + 'LED: ' + (b.j ? 'kısa bacak (−)' : 'uzun bacak (+)');
+    if (TAK_DELIK.buton && var_('buton') && (y.s === BUTON_SOL || y.s === BUTON_SAG)) return 'Buton: ' + (y.s === BUTON_SOL ? 'sol bacak' : 'sağ bacak');
+    b = bul(/^(resistor2?|direnc-(\d+|10k))$/);
+    if (b) return (cok(/^(resistor2?|direnc-\d+)$/) && !/10k/.test(b.ad) ? sira(b.ad) : '') + 'direncin ucu';
+    return null;
+  }
+  /* Etiket katmanı: iki kutu + uca giden ince çizgi. Yer her çağrıda tuvaldeki noktalardan (2B: SVG matrisi, 3B: sahne3b izdüşümü). */
+  function ucKatmani(stage) {
+    var NS = 'http://www.w3.org/2000/svg', kat = document.createElement('div'), cz = document.createElementNS(NS, 'svg');
+    kat.className = 'wd-uc-katman'; kat.setAttribute('aria-hidden', 'true'); kat.hidden = true; kat.appendChild(cz); stage.appendChild(kat);
+    var U = [], ad = null;
+    // Aday yerler, sırayla. Kartın alt sırasında ve LED'in önünde etiket ALTA iner: pin adını ve LED'i kapatmaz.
+    var UST_SIRA = [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]];
+    var ALT_SIRA = [[0, 1], [-1, 1], [1, 1], [1, 0], [-1, 0], [0, -1], [-1, -1], [1, -1]];
+    return {
+      get ad() { return ad; },
+      goster: function (yeniAd, yazilar, renk, altlar) {
+        if (yeniAd === ad) return;
+        ad = yeniAd; U.forEach(function (u) { u.e.remove(); u.c.remove(); u.n.remove(); }); U = []; kat.hidden = !ad;
+        if (!ad) return;
+        yazilar.forEach(function (y, i) {
+          if (!y) return;
+          var e = document.createElement('div'), c = document.createElementNS(NS, 'line'), n = document.createElementNS(NS, 'circle');
+          e.className = 'wd-uc-etiket'; e.textContent = y; e.dataset.uc = i; if (renk) e.style.borderColor = renk; e.style.animationDelay = (i * 560) + 'ms';
+          n.setAttribute('r', 4); [c, n].forEach(function (x) { x.style.animationDelay = (i * 560) + 'ms'; cz.appendChild(x); });
+          kat.appendChild(e); U.push({ i: i, e: e, c: c, n: n, aday: -1, say: 0, son: '', sira: (UC_ONCE[ad] ? [UC_ONCE[ad][i]] : []).concat(altlar && altlar[i] ? ALT_SIRA : UST_SIRA) });
+        });
+      },
+      yerlestir: function (P, W, H, sol, ust, engel) {   // engel: başka etiketlerin kutuları (7.1 kenar çipleri)
+        if (!ad) return;
+        kat.style.left = sol + 'px'; kat.style.top = ust + 'px'; kat.style.width = W + 'px'; kat.style.height = H + 'px';
+        var dolu = (engel || []).slice();
+        U.forEach(function (u) {
+          var p = P[u.i], gizle = !p || p[0] < 0 || p[1] < 0 || p[0] > W || p[1] > H;
+          u.e.style.visibility = u.c.style.visibility = u.n.style.visibility = gizle ? 'hidden' : '';
+          if (gizle) return;
+          var w = u.w || (u.w = u.e.offsetWidth), h = u.h || (u.h = u.e.offsetHeight);
+          var kutu = function (k) {
+            var n = u.sira.length, a = u.sira[k % n], ARA = k < n ? 30 : 70, x = p[0] + (a[0] ? a[0] * (ARA * 0.7 + w / 2) : 0) - w / 2, y = p[1] + a[1] * (ARA + h / 2) - h / 2;
+            return { x0: x, y0: y, x1: x + w, y1: y + h };
+          };
+          var uygun = function (k) {
+            if (k.x0 < 6 || k.y0 < 6 || k.x1 > W - 6 || k.y1 > H - 6) return false;
+            if (k.y0 < 52 && (k.x1 > W - 170 || k.x0 < 150)) return false;                         // köşe düğmeleri
+            if (dolu.some(function (d) { return k.x0 < d.x1 + 6 && k.x1 > d.x0 - 6 && k.y0 < d.y1 + 6 && k.y1 > d.y0 - 6; })) return false;
+            return !P.some(function (q) { return q && q[0] > k.x0 - 8 && q[0] < k.x1 + 8 && q[1] > k.y0 - 8 && q[1] < k.y1 + 8; });
+          };
+          // İlk uygun aday. Eldeki yer hâlâ uygunsa 20 kare beklenir (yakınlaşma sürerken titremesin), sonra daha iyisine geçilir.
+          var t = 0, son2 = 2 * u.sira.length; while (t < son2 && !uygun(kutu(t))) t++;
+          if (t === son2) t = u.aday < 0 ? 0 : u.aday;
+          if (u.aday < 0 || !uygun(kutu(u.aday)) || (t !== u.aday && ++u.say > 20)) { u.aday = t; u.say = 0; } else if (t === u.aday) u.say = 0;
+          var k = kutu(u.aday);
+          k = { x0: Math.max(6, Math.min(W - w - 6, k.x0)), y0: Math.max(6, Math.min(H - h - 6, k.y0)) }; k.x1 = k.x0 + w; k.y1 = k.y0 + h; dolu.push(k);
+          var s = [k.x0, k.y0, p[0], p[1]].map(function (v) { return v.toFixed(1); }).join();
+          if (s === u.son) return; u.son = s;
+          u.e.style.left = k.x0.toFixed(1) + 'px'; u.e.style.top = k.y0.toFixed(1) + 'px';
+          u.c.setAttribute('x1', p[0]); u.c.setAttribute('y1', p[1]); u.n.setAttribute('cx', p[0]); u.n.setAttribute('cy', p[1]);
+          u.c.setAttribute('x2', Math.max(k.x0 + 8, Math.min(k.x1 - 8, p[0]))); u.c.setAttribute('y2', Math.max(k.y0, Math.min(k.y1, p[1])));
+        });
+      }
+    };
+  }
+
   /* TAK_DELIK: 3B sahne (sahne3b.js) parçaların bacaklarını aynı deliklere indirir. KART_DELIK: kart takma işaretleri. */
-  global.WiringDiagram = { mount: mount, STEP_COUNT: STEPS.length, ERROR_ITEMS: ERROR_ITEMS, TAK_DELIK: TAK_DELIK, KART_DELIK: KART_DELIK, KUMANDA: KUMANDA, SURUCU: SURUCU };
+  global.WiringDiagram = { mount: mount, STEP_COUNT: STEPS.length, ERROR_ITEMS: ERROR_ITEMS, TAK_DELIK: TAK_DELIK, ucYazisi: ucYazisi, ucNoktalari: ucNoktalari, UC_GIRIS: UC_GIRIS, KART_DELIK: KART_DELIK, KUMANDA: KUMANDA, SURUCU: SURUCU };
 })(window);

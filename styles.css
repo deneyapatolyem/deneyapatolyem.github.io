@@ -850,14 +850,14 @@ h1, h2, h3,
 /* PORT TARAFINDAN (Arda, 2026-10-07: "Type-C port kısmından bakalım ki yazılar ters gelmesin"):
    kart 180° döner, Type-C portu AŞAĞIDA; baskı yazıları (board-svg.css 180°) böylece ekranda düz
    okunur. Kompozisyon dikeyde ters kuruldu: kart üstte, fiş aşağıdan takılır, laptop altta.
-   Ölçüler (kart 90 px, viewBox 10 12 152 300 → 0.592 px/birim; USB yerel y 18..32):
-   döndükten sonra USB'nin ağzı kart tepesinden 174.1 px aşağıda. top 12 → ağız 186.1. */
+   Ölçüler (2026-12-24 gerçek oranlı kart: 84 px, viewBox 10 2 152 320 → 0.5526 px/birim; USB ağzı yerel y 8.3):
+   döndükten sonra USB'nin ağzı kart tepesinden 173.4 px aşağıda. top 10.8 → ağız 184.2. */
 #layer-kart {
   position: absolute;
   z-index: 1;
-  left: 125px;
+  left: 128px;
   top: 100px;
-  width: 90px;
+  width: 84px;
   height: auto;
   transform: rotate(180deg);
   /* Gölge: çizimdeki elips (portun karşı ucunda) dönünce kartın ÜSTÜNE çıkıyordu, gizli.
@@ -867,7 +867,7 @@ h1, h2, h3,
 }
 #layer-kart .bsvg-golge, .pg-board .bsvg-golge { display: none; }
 .connected #layer-kart {
-  top: 12px;
+  top: 10.8px;
 }
 
 /* PWR ışığı: bağlantı yokken SÖNÜK, kart bilgisayara takılınca KIRMIZI yanar. Sönükken
@@ -934,7 +934,7 @@ body[data-ide-kuruldu] #layer-laptop .lt-masaustu { display: none; }
 .usb-ready #layer-laptop { display: block; }
 .usb-ready #layer-kablo  { opacity: 1; }
 .usb-ready #layer-plug   { display: block; }
-.usb-ready #layer-kart   { top: 12px; }
+.usb-ready #layer-kart   { top: 10.8px; }
 /* 1–2. adımda (hedef, malzemeler) laptop ve kablo yok — önceki dersten kablo kaydı
    kalsa bile (devam_v1). Kart ortada, tek başına. Arda, 2026-10-05. */
 body[data-adim="1"]:not([data-kablo-goruldu]) #simulationBox #layer-laptop, body[data-adim="2"]:not([data-kablo-goruldu]) #simulationBox #layer-laptop,
@@ -973,11 +973,13 @@ body[data-adim="1"]:not([data-kablo-goruldu]) #simulationBox #layer-kart, body[d
 #layer-plug {
   z-index: 4;
   position: absolute;
-  left: 155.2px;
-  top: 165.5px;
-  width: 29.6px;
+  /* 2026-12-24: soket 54.2 birim x 0.5526 = 30 px; fiş aynı oranla (1.09) 32.6 px, s = 0.679. Sap ucu kablonun
+     ucunda (209.29 - 71 s = 161.1), gövde yüzü 184.2 = kartın ağzı. */
+  left: 153.7px;
+  top: 161.1px;
+  width: 32.6px;
   height: auto;
-  transform: translateY(24px) scaleY(-1);
+  transform: translateY(26px) scaleY(-1);
   transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
   pointer-events: none;

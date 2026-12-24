@@ -18,9 +18,13 @@
    pinAdlari). Bosluk 8.4 birim: 6.5 punto oraya sigar. Cocuk elindeki karta
    bakip ekrandaki diziyi birebir takip edebilmeli. */
 text.wd-pin   { font: 700 6.5px/1 Arial, sans-serif; fill: #f7e9e6; text-anchor: middle; dominant-baseline: central; opacity: 0.9; letter-spacing: 0.2px; }
+/* Gerçek karttaki gibi adlar kart kenarına yaslı (2026-12-24, gerçek oranlı kart). */
+text.wd-pin-l { text-anchor: start; }
+text.wd-pin-r { text-anchor: end; }
+text.wd-pin-l, text.wd-pin-r { fill: #F4F2EE; opacity: 1; font-size: 6.2px; letter-spacing: 0; }
 /* Ders 1.2'nin vurgusu (GND/MI): boy aynı, saf beyaz + mavi halka. */
 .wd-pin-key   { opacity: 1; fill: #fff; }
-.wd-boardlbl  { font: 700 5.5px/1 Arial, sans-serif; fill: #f7e9e6; text-anchor: middle; opacity: 0.7; }
+.wd-boardlbl  { font: 700 5.5px/1 Arial, sans-serif; fill: #F4F2EE; text-anchor: middle; opacity: 0.95; }
 
 /* Pin baskisinin Arduino karsiligi: kartta MI yaziyor, kodda D5 geciyor.
    Ikisini yan yana gostermek cocugun "D5 nerede" sorusunu ekranda cozuyor.

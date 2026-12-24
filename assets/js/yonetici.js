@@ -166,6 +166,7 @@
     cikis: '<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="m16 16 4-4-4-4"/><path d="M20 12H9"/>',
     cop: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
     saat: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    girenler: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
     kayit: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'
   };
   function svg(ad, sinif) {
@@ -431,7 +432,7 @@
      kilitleniyordu. */
   var zeminBasis = false;
   var gorunum = 'liste', secili = null, listeYuklendi = false;
-  var araZaman = null, araNo = 0, kartNo = 0, kayitNo = 0;
+  var araZaman = null, araNo = 0, kartNo = 0, kayitNo = 0, ziyaretNo = 0;
   var sayac = null, sonZaman = null;
   /* Her açılış ve kapanış bir artırır: şifre çağrısı sürerken panel kapanırsa gelen yb YAZILMAZ
      (yazılsaydı kapanan panel 30 dk açık kalırdı; "panel kapanınca kilitlensin"). acilisNo yalnız giriş cevabını
@@ -486,6 +487,13 @@
                   '<p class="yon-silinecek-not">Süre dolunca kendiliğinden silinir.</p>' +
                   '<ul class="yon-silinecek-liste"></ul>' +
                 '</section>' +
+                /* Siteye girenler (göç 0009, Arda 2026-12-23). Eski sunucuda gizli kalır. */
+                '<details class="yon-ziyaret-kutu" hidden>' +
+                  '<summary>' + svg('girenler') + 'Siteye girenler<span class="yon-ziyaret-ozet"></span>' + svg('ileri', 'yon-ok') + '</summary>' +
+                  '<ol class="yon-ziyaret-gunler" aria-label="Son 7 gün, günlük giriş"></ol>' +
+                  '<ul class="yon-ziyaret-liste" aria-label="Son girenler"></ul>' +
+                  '<p class="yon-ziyaret-not">Hesabı olmayanlar Misafir görünür. 30 günden eski girişler silinir.</p>' +
+                '</details>' +
                 '<div class="yon-ara">' + svg('ara') +
                   '<input type="search" id="yonAra" class="yon-girdi" placeholder="Kullanıcı adı ya da ad" aria-label="Hesap ara" ' +
                     'maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">' +
@@ -540,6 +548,7 @@
     ['pointerdown', 'keydown', 'input', 'wheel', 'click'].forEach(function (ad) { kok.addEventListener(ad, etkinlik, { capture: true, passive: true }); });
     // 'toggle' kabarcıklanmaz: doğrudan bağlanır.
     q('.yon-kayit-kutu').addEventListener('toggle', function () { if (this.open) kayitYukle(); });
+    q('.yon-ziyaret-kutu').addEventListener('toggle', function () { if (this.open) ziyaretYukle(); });
     sustur();
     document.body.appendChild(kok);
   }
@@ -919,6 +928,7 @@
   function listeYukle(tamamMesaji) {
     ara(q('#yonAra').value, tamamMesaji);
     bekleyenYukle();
+    ziyaretYukle();
   }
 
   function gorunumSec(ad, yon) {
@@ -963,9 +973,68 @@
       if (no !== araNo) return;
       h = kodu(h);
       listeYuklendi = false;
-      if (h.kod === 'yonetici-oturumu-bitti') { oturumBitti(function () { ara(sorgu); bekleyenYukle(); }); return; }
+      if (h.kod === 'yonetici-oturumu-bitti') { oturumBitti(function () { ara(sorgu); bekleyenYukle(); ziyaretYukle(); }); return; }
       durumYaz('liste', metin(h), 'hata');
     });
+  }
+
+  // ---------- siteye girenler (göç 0009, Arda 2026-12-23) ----------
+  /* Liste görünümüyle birlikte okunur (özet kapalı kutuda da görünür), kutu açılınca tazelenir. Okunamazsa kutu gizli
+     kalır: eski sunucu işlemi tanımaz; ağ hatasını arama zaten söyler. */
+  var CIHAZ = { tel: 'Telefon', tablet: 'Tablet', pc: 'Bilgisayar' };
+  var GUNLER = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  function ziyaretYukle() {
+    var no = ++ziyaretNo;
+    yonCagir('ziyaretler', {}).then(function (res) {
+      if (no !== ziyaretNo || !kok || kok.hidden) return;
+      if (!Array.isArray(res.ziyaretler) || !Array.isArray(res.gunler)) return;
+      ziyaretCiz(res);
+    }).catch(function (h) {
+      if (no !== ziyaretNo || !kok || kok.hidden) return;
+      h = kodu(h);
+      if (h.kod === 'yonetici-oturumu-bitti') {
+        if (q('.yon-kapi-yer').hidden) oturumBitti(function () { listeYukle(); });
+        return;
+      }
+      q('.yon-ziyaret-kutu').hidden = true;
+      if (h.kod !== 'gecersiz-islem') { try { console.error('[yonetici] siteye girenler okunamadı:', h.kod); } catch (e) {} }
+    });
+  }
+  function ziyaretSil() {
+    var k = q('.yon-ziyaret-kutu');
+    k.open = false; k.hidden = true;
+    q('.yon-ziyaret-ozet').textContent = ''; q('.yon-ziyaret-gunler').innerHTML = ''; q('.yon-ziyaret-liste').innerHTML = '';
+  }
+  function ziyaretSatiri(z) {
+    z = z || {};
+    var ad = z.username ? String(z.username) : '', gorunen = ad ? String(z.display_name || ad) : 'Misafir';
+    var bas = zamanMs(z.baslangic), son = zamanMs(z.son), dk = bas !== null && son !== null ? Math.round((son - bas) / 60000) : 0;
+    var ders = window.Dersler && z.son_sayfa ? window.Dersler.bul(String(z.son_sayfa)) : null;
+    var bilgi = [tarihSaat(z.baslangic)];
+    if (dk > 0) bilgi.push(dk + BB + 'dk sürdü');
+    bilgi.push(sahip(CIHAZ, z.cihaz) ? CIHAZ[z.cihaz] : '?');
+    if (z.kaynak === 'menu') bilgi.push('NFC menüden');
+    bilgi.push(z.son_sayfa === 'portal.html' ? 'Ana sayfa' : ders ? 'Ders ' + ders.no : '');
+    if (z.sayfa_sayisi > 1) bilgi.push(z.sayfa_sayisi + BB + 'sayfa');
+    var ic = '<span class="yon-avatar"' + (ad ? ' data-renk="' + renkNo(ad) + '"' : '') + ' aria-hidden="true">' + esc(ad ? basHarf(gorunen) : '?') + '</span>' +
+      '<span class="yon-hesap-metin"><span class="yon-hesap-ust"><span class="yon-hesap-ad">' + esc(gorunen) + '</span>' +
+        (ad && ad === benimAdim() ? '<span class="yon-etiket sen">Sen</span>' : '') +
+        (z.burada === true ? '<span class="yon-etiket burada">Şu an sitede</span>' : '') + '</span>' +
+        '<span class="yon-hesap-alt">' + esc(bilgi.filter(Boolean).join(' · ')) + '</span></span>';
+    return ad ? '<li><button type="button" class="yon-hesap" data-ad="' + esc(ad) + '">' + ic + svg('ileri', 'yon-ok') + '</button></li>'
+      : '<li><div class="yon-hesap misafir">' + ic + '</div></li>';
+  }
+  function ziyaretCiz(res) {
+    var bugun = res.gunler[0] || {};
+    q('.yon-ziyaret-ozet').textContent = 'Şu an ' + (Number(res.burada) || 0) + ' · Bugün ' + (Number(bugun.ziyaret) || 0);
+    q('.yon-ziyaret-gunler').innerHTML = res.gunler.slice(0, 7).map(function (g, i) {
+      var p = String(g.gun || '').split('-'), d = new Date(+p[0], p[1] - 1, +p[2]);
+      return '<li title="' + esc((Number(g.kisi) || 0) + ' hesap, ' + (Number(g.misafir) || 0) + ' misafir girişi') + '"><b>' + (Number(g.ziyaret) || 0) + '</b><span>' +
+        (i === 0 ? 'Bugün' : i === 1 ? 'Dün' : esc(GUNLER[d.getDay()] || '')) + '</span></li>';
+    }).join('');
+    q('.yon-ziyaret-liste').innerHTML = res.ziyaretler.map(ziyaretSatiri).join('') || '<li class="yon-ziyaret-bos">Henüz giren yok.</li>';
+    q('.yon-ziyaret-kutu').hidden = false;
+    sustur();
   }
 
   // ---------- silinecek hesaplar kutusu (göç 0007) ----------
@@ -1092,7 +1161,7 @@
   }
 
   function satirBul(ad) {
-    return [].filter.call(kok.querySelectorAll('.yon-hesap'), function (b) { return b.getAttribute('data-ad') === ad; })[0] || null;
+    return [].filter.call(kok.querySelectorAll('.yon-liste .yon-hesap'), function (b) { return b.getAttribute('data-ad') === ad; })[0] || null;
   }
   function listeyeDon() {
     var ad = secili;
@@ -1571,7 +1640,7 @@
   // ---------- aç / kapat ----------
   function sifirla() {
     gorunum = 'liste'; secili = null; listeYuklendi = false; devam = null;
-    araNo++; kartNo++; kayitNo++; bekleyenNo++;
+    araNo++; kartNo++; kayitNo++; bekleyenNo++; ziyaretNo++;
     clearTimeout(araZaman); clearTimeout(bitisZaman); bitisZaman = null;
     bekleyenler = []; kutuMesgul = false;
     q('.yon-silinecek-liste').innerHTML = '';
@@ -1583,6 +1652,7 @@
     q('.yon-liste-gorunum').hidden = false;
     q('.yon-kayit-kutu').open = false;
     q('.yon-kayit-kutu .yon-kayit-liste').innerHTML = '';
+    ziyaretSil();
     ['liste', 'kart', 'kayit'].forEach(function (a) { durumYaz(a, ''); });
   }
   function ilkOdak() {
@@ -1620,10 +1690,11 @@
     acilisNo++;
     oturumSil();
     clearInterval(sayac); clearTimeout(sonZaman); clearTimeout(araZaman); clearTimeout(bitisZaman);
-    araNo++; kartNo++; kayitNo++; bekleyenNo++;
+    araNo++; kartNo++; kayitNo++; bekleyenNo++; ziyaretNo++;
     secili = null; devam = null; kutuMesgul = false;
     // Kart (satır içi form, yazılmış şifre) DOM'dan gider.
     q('.yon-kart-gorunum').innerHTML = '';
+    ziyaretSil();   // kimin girdiği kapalı panelin DOM'unda da kalmasın (ortak bilgisayar)
     var sifre = q('#yonSifre'); if (sifre) sifre.value = '';
     if (window.KaydirmaKilidi) KaydirmaKilidi(false);
     document.removeEventListener('keydown', tus);

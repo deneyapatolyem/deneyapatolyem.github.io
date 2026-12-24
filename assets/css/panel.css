@@ -240,12 +240,26 @@
 
 /* İşlem kaydı: isteğe bağlı açılır (açılınca yüklenir). */
 .yon-kayit-kutu { margin-top: 18px; padding-top: 10px; border-top: var(--border-w-thin) dashed var(--color-border); }
-.yon-kayit-kutu > summary { display: flex; align-items: center; gap: 8px; padding: 6px 2px; cursor: pointer; list-style: none;
+:is(.yon-kayit-kutu, .yon-ziyaret-kutu) > summary { display: flex; align-items: center; gap: 8px; padding: 6px 2px; cursor: pointer; list-style: none;
   border-radius: var(--radius-sm); font: 800 var(--text-md)/1.2 var(--font-heading); color: var(--color-text-2); }
-.yon-kayit-kutu > summary::-webkit-details-marker { display: none; }
-.yon-kayit-kutu > summary svg { width: 18px; height: 18px; flex: none; }
-.yon-kayit-kutu > summary .yon-ok { margin-left: auto; transition: transform var(--t-base) var(--easing-default); }
-.yon-kayit-kutu[open] > summary .yon-ok { transform: rotate(90deg); }
+:is(.yon-kayit-kutu, .yon-ziyaret-kutu) > summary::-webkit-details-marker { display: none; }
+:is(.yon-kayit-kutu, .yon-ziyaret-kutu) > summary svg { width: 18px; height: 18px; flex: none; }
+:is(.yon-kayit-kutu, .yon-ziyaret-kutu) > summary .yon-ok { margin-left: auto; transition: transform var(--t-base) var(--easing-default); }
+:is(.yon-kayit-kutu, .yon-ziyaret-kutu)[open] > summary .yon-ok { transform: rotate(90deg); }
+/* Siteye girenler (Arda 2026-12-23) */
+.yon-ziyaret-kutu { margin: 0 0 14px; padding: 6px 12px; border: var(--border-w-thin) solid var(--cizgi-mavi); border-radius: var(--radius-lg); background: var(--yuzey-mavi); }
+.yon-ziyaret-kutu[hidden] { display: none; }
+.yon-ziyaret-ozet { margin-left: auto; white-space: nowrap; font: 800 var(--text-sm)/1.2 var(--font-body); color: var(--metin-mavi); }
+.yon-ziyaret-kutu > summary .yon-ok { margin-left: 0; }
+.yon-ziyaret-gunler { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.yon-ziyaret-gunler li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: var(--radius-md); background: var(--color-surface); }
+.yon-ziyaret-gunler b { font: 800 var(--text-md)/1.2 var(--font-heading); color: var(--color-text); }
+.yon-ziyaret-gunler span { font: 700 var(--text-xs)/1.2 var(--font-body); color: var(--color-text-muted); }
+.yon-ziyaret-liste { list-style: none; margin: 0; padding: 2px; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
+.yon-ziyaret-liste .yon-hesap-alt { white-space: normal; }
+.yon-hesap.misafir, .yon-hesap.misafir:hover { cursor: default; transform: none; box-shadow: none; border-color: var(--color-border); }
+.yon-etiket.burada { background: var(--color-success-soft); color: var(--color-success-2); border-color: currentColor; }
+.yon-ziyaret-bos, .yon-ziyaret-not { margin: 8px 2px 4px; font: 600 var(--text-xs)/1.4 var(--font-body); color: var(--color-text-2); }
 .yon-kayit-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .yon-kayit-satir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 12px;
   border-radius: var(--radius-md); background: var(--color-bg); border: var(--border-w-thin) solid var(--color-border-soft); }

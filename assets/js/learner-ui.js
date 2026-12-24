@@ -243,8 +243,8 @@
   var GirisSahne = (function () {
     // blender/giris-sahne.py → isaret.json (görüntüde 0..1, sol üstten). Sahne yeniden çizilirse buraya.
     var NOKTA = {
-      led: [[0.1745, 0.4776], [0.2412, 0.472], [0.307, 0.4665], [0.3719, 0.4611]],
-      guc: [0.6962, 0.4612], rgb: [0.5984, 0.4777]
+      led: [[0.1802, 0.4791], [0.2442, 0.4737], [0.3074, 0.4685], [0.3697, 0.4632]],
+      guc: [0.7048, 0.4616], rgb: [0.6074, 0.4777]
     };
     var el = null, sira = -1, sonmeZaman = [], durumZaman = null;
     function azalt() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }

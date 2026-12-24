@@ -35,13 +35,13 @@ window.LESSON_DATA_6_2 = {
       { "id": "d9kaldi", "tur": "foto",
         "check": "LED'e giden kablonun kart ucu <strong>MI</strong>'da mı?",
         "fix": "Kod LED'i D5'ten yakar; kartta D5'in yazısı MI. Kablo D9'da kalırsa LED tepki vermez. Type-C kabloyu karttan çıkar, kablonun kart ucunu kartın alt kenarında MI yazan pinin altındaki boş deliğe taşı, sonra Type-C kabloyu yeniden tak.",
-        "isaret": { "yanlis": [0.2069, 0.1768], "dogru": [0.4292, 0.8232] },
-        "kirpim": [90.694, 23.89, 346.502, 238.22] },
+        "isaret": { "yanlis": [0.1625, 0.1768], "dogru": [0.3847, 0.8232] },
+        "kirpim": [75.294, 23.89, 346.502, 238.22] },
       { "id": "mimc", "tur": "foto",
         "check": "Kablo <strong>MI</strong>'da mı, yanındaki MC'de değil mi?",
         "fix": "MI ile MC yan yana. Kodun LED'i yaktığı D5'in kartta yazısı MI; MC değil. Type-C kabloyu karttan çıkar, kablonun kart ucunu MI yazan pinin altındaki boş deliğe al, sonra Type-C kabloyu yeniden tak.",
-        "isaret": { "yanlis": [0.4465, 0.5765], "dogru": [0.5535, 0.5765] },
-        "kirpim": [159.7, 162.924, 144, 99] },
+        "isaret": { "yanlis": [0.4465, 0.5692], "dogru": [0.5535, 0.5692] },
+        "kirpim": [128.9, 163.65, 144, 99] },
       "baud"
     ],
     "metinler": {

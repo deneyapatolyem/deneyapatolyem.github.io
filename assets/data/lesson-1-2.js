@@ -102,7 +102,7 @@ window.LESSON_DATA_1_2 = {
       "xray": true,
       "neden": "Devrenin beyni bu kart. Önce onu yerine oturt.",
       "nereye": "Kitten çıkardığın kartı tak: USB-C girişi <b>solda</b>, pinlerin bir sırası orta kanalın <b>üstünde</b>, öbürü <b>altında</b>. İki ucundan eşit bastır.",
-      "kontrol": "Bütün pinler delikte mi? Kartın üstünde ve altında birer sıra boş delik kaldı mı? Kablolar oraya takılacak."
+      "kontrol": "Bütün pinler delikte mi? Kartın üstünde ve altında boş delik kaldı mı? Kablolar oraya takılacak."
     },
     {
       "ad": "LED",

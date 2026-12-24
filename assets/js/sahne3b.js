@@ -95,6 +95,7 @@ window.Sahne3B = (function () {
      turuncuya/pembeye çekiyordu (2026-10-14 yeni kartta ~(240,110,85) ölçüldü); gerçek kart parlak ama DOYGUN kırmızı (Arda'nın
      fotoğrafı ~(240,34,34)). Taban koyulaşır, yansıma ve cila kısılır. kart-sahne3b.js ile aynı. Malzeme paylaşılabiliyor
      (viyalar + yollar aynı 'yol'; klonlar glb'ninkini): her malzeme TEK kez koyulaşır. */
+  var KART_TON = 0.55;
   function pcbKoyulastir(kok) {
     kok.traverse(function (n) {
       if (n.isMesh && /^(pcb|yol)/.test(n.material.name) && !n.material.userData.s3bKoyu) {
@@ -242,21 +243,15 @@ window.Sahne3B = (function () {
     x.fillStyle = g; x.fillRect(0, 0, W, H);
   }
 
-  /* Kartın yazıları ve LED'leri (BoardSVG): gövde render'ı olmadan, şeffaf zeminde.
-     Resim olarak çizilen SVG içindeki <image> yüklenmez — tam istediğimiz bu. */
-  function kartYazilari(cb) {
-    var olcek = 6;
-    var stil = BoardSVG.STIL_3B;
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 26 140 268" width="' + 140 * olcek + '" height="' + 268 * olcek +
-      '"><style>' + stil + '</style>' + BoardSVG.pinlerUstte(BoardSVG.groupMarkup({ isiksiz: true })) + '</svg>';
-    var img = new Image();
-    img.onload = function () {
-      var c = document.createElement('canvas'); c.width = 140 * olcek; c.height = 268 * olcek;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      cb(c);
-    };
-    img.onerror = function () { cb(null); };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  /* Deneyap kartı (blender/kart-gercek.py, 2026-12-24): baskı, yollar ve yazılar modelin DOKUSUNDA (eskiden SVG'den basılan
+     ayrı şeffaf katmandı). Doku ACES'te solmasın diye taban hafif koyulaşır, yansıma kısılır. kart-sahne3b.js ve kart3b.js aynı. */
+  function kartRengi(kok) {
+    kok.traverse(function (n) {
+      if (n.isMesh && /^(pcb|maske)/.test(n.material.name) && !n.material.userData.s3bKoyu) {
+        n.material.userData.s3bKoyu = true; n.material.color.multiplyScalar(KART_TON); n.material.envMapIntensity = 0.35;
+        if (n.material.map) n.material.map.anisotropy = 8;
+      }
+    });
   }
 
   /* Breadboard üst yüzü: delikler, ray çizgileri, + / − işaretleri — SVG'deki
@@ -396,7 +391,12 @@ window.Sahne3B = (function () {
         if (!svg.isConnected) return;
         kurulu = sahneKur(stage, svg, M);
       })
-      .catch(function (e) { kuruluyor = null; kurulamayan = svg; bekleBitti(); if (window.console) console.warn('Sahne3B kurulamadı:', e); });
+      .catch(function (e) {
+        /* Kurulum yarıda düştüyse (2026-12-24, 6.1'de ölçüldü) SVG gizli, boş tuval üstte kalıyordu: 2B yedek geri gelsin. */
+        svg.classList.remove('s3b-gizli'); stage.classList.remove('s3b-acik', 's3b-hareketli');
+        stage.querySelectorAll('.s3b-tuval, .s3b-hareket, .ks3b-ipucu, .s3b-cip').forEach(function (n) { n.remove(); });
+        kuruluyor = null; kurulamayan = svg; bekleBitti(); if (window.console) console.warn('Sahne3B kurulamadı:', e);
+      });
   }
 
   function sahneKur(stage, svg, M) {
@@ -493,16 +493,13 @@ window.Sahne3B = (function () {
     // Kart: SVG'deki kart resminin matrisiyle, pin başlıklarının üstünde
     var kart = new THREE.Group(); kart.matrixAutoUpdate = false;
     kart.add(golgeli(M.kart));
-    /* Bakır yollar (blender/deneyap.py) çift taraflı ince şerit: kendi üstüne gölge düşürmesin. */
-    M.kart.traverse(function (n) { if (n.isMesh && /^yollar/.test(n.name)) { n.castShadow = false; n.material.side = THREE.FrontSide; } });
-    /* Lehim maskesi: koyu ve doygun kırmızı (pcbKoyulastir; kumanda kolunun PCB'si de aynı kuraldan geçer). */
-    pcbKoyulastir(M.kart);
+    kartRengi(M.kart);
     var baslik = new THREE.MeshStandardMaterial({ color: 0x1B1F24, roughness: 0.6 });
     /* Pin başlıkları: gerçeğindeki gibi pin başına bir siyah plastik blok (2.54 mm adım,
        aralarında ince yarık), her pedin altında. Pedler board-svg.js: sol 12 (y 100.7 + i·15.4),
        sağ 15 (y 54.5 + i·15.4), ped boyu 7 → merkez +3.5. */
     var blok = new THREE.BoxGeometry(0.13, KART_Y, 0.146);
-    var BASLIK = [[20.5, 100.7, 12], [151.5, 54.5, 15]], baslikBloklari = [];   // dizi: test kancası engeller()
+    var PX = BoardSVG.KONUM.pinX, BASLIK = [[PX.sol, 100.7, 12], [PX.sag, 54.5, 15]], baslikBloklari = [];   // dizi: test kancası engeller()
     BASLIK.forEach(function (b) {
       for (var i = 0; i < b[2]; i++) {
         var h = new THREE.Mesh(blok, baslik);
@@ -523,24 +520,9 @@ window.Sahne3B = (function () {
         kart.add(ig); igneSay++;
       }
     });
-    kartYazilari(function (c) {
-      if (!c || calisiyor === false) return;   // sahne bu arada söküldüyse (yoket)
-      var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
-      var d = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 2.68), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-      d.rotation.x = -Math.PI / 2; d.position.set(0.86, 0.0032, 1.60); kart.add(d);
-      /* ESP32-S2 baskısı çipin üst yüzünde (BoardSVG.KONUM.cip; çip 2.3 birim yüksek, yazı katmanını
-         örter): aynı dokunun çip bölgesi çipin üstüne ikinci düzlem olarak basılır. */
-      var C = BoardSVG.KONUM.cip, g = new THREE.PlaneGeometry(C.w * S, C.h * S), uv = g.attributes.uv;
-      for (var i = 0; i < uv.count; i++) {
-        uv.setXY(i, (C.x - 16 + uv.getX(i) * C.w) / 140, 1 - (C.y - 26 + (1 - uv.getY(i)) * C.h) / 268);
-      }
-      var e = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-      e.rotation.x = -Math.PI / 2; e.position.set((C.x + C.w / 2) * S, 0.0232, (C.y + C.h / 2) * S); kart.add(e);
-      if (renderer.initTexture) renderer.initTexture(t);
-      /* Yazı katmanının malzemesi sahne kurulduktan SONRA geliyor (resim yüklenince): boş tezgahta kart gizli
-         olduğundan shader'ı kartın ilk göründüğü karede (takmanın getir evresi) derleniyordu, yazılımsal
-         WebGL'de ~1-1.4 sn donma (ölçüldü). Burada, kart daha gelmeden derlenir; doku da şimdi yüklenir. */
-      renderer.compile(sahne, kamera);
+    /* Kartın dokuları şimdi yüklenir: boş tezgahta kart gizli, yoksa ilk göründüğü karede (takmanın getir evresi) donuyordu. */
+    if (renderer.initTexture) M.kart.traverse(function (n) {
+      if (n.isMesh) ['map', 'normalMap', 'roughnessMap'].forEach(function (a) { if (n.material[a]) renderer.initTexture(n.material[a]); });
     });
     sahne.add(kart);
 
@@ -593,7 +575,7 @@ window.Sahne3B = (function () {
        ortası, +x port yanı, +z ekranın baktığı yön); sahne yerini, dönüşünü ve ölçeğini burada verir.
        Tezgâhın solunda, ekranı kameraya biraz dönük; sol ön köşesi kadrajın dışına taşar. Kablo sağ
        yandaki takılı fişin ucundan ('kablo_cikis') başlar. */
-    var LAPTOP = { x: -0.96, z: 2.93, don: THREE.MathUtils.degToRad(12), olcek: 0.76 };
+    var LAPTOP = { x: -1.42, z: 2.93, don: THREE.MathUtils.degToRad(12), olcek: 0.76 };
     var laptop = new THREE.Group(); laptop.add(golgeli(M.laptop));
     laptop.position.set(LAPTOP.x, MASA_Y, LAPTOP.z); laptop.rotation.y = LAPTOP.don; laptop.scale.setScalar(LAPTOP.olcek);
     sahne.add(laptop); laptop.updateMatrixWorld(true);
@@ -613,13 +595,16 @@ window.Sahne3B = (function () {
     // kabuk +x'te 0..34.25, takılıyken tamamı soketin içinde; ucX = Box3 max.x = metalin ucu), merkez yüksekliği 6.
     var fk = new THREE.Box3().setFromObject(M.fis), fs = fk.getSize(new THREE.Vector3());
     var fisOlcu = { boy: +(fs.x / S).toFixed(1), en: +(fs.z / S).toFixed(1), kalin: +(fs.y / S).toFixed(1), ucX: +(fk.max.x / S).toFixed(2), merkezY: +((fk.min.y + fk.max.y) / 2 / S).toFixed(2) };
-    var fis = golgeli(M.fis); sahne.add(fis);
+    /* Fiş sokete göre büyür (2B'deki FIS_K ile aynı oran): fis_olcu.py 46 birimlik soket için, gerçek soket 54.2. Kalınlık aynı. */
+    var FIS_K = BoardSVG.KONUM.usb.w / 46;
+    var fis = golgeli(M.fis); fis.scale.set(FIS_K, 1, FIS_K); sahne.add(fis);
+    fk.min.x *= FIS_K; fk.max.x *= FIS_K; fk.min.z *= FIS_K; fk.max.z *= FIS_K;
     /* Fişin soketten dışarı payı (dünya birimi, `dis` yönünde; nokta ağzın 2 birim içinden alınır, fisGuncelle):
        takılı 0.02 → gövdenin ön yüzü (yerel x = 0) tam ağızda, metal kabuk (34.25) soketin içinde. Çekik 0.60 → ön yüz
        ağızdan 58 birim, metalin ucu 60 − 2 − 34.25 = 23.75 birim dışarıda (2026-10-20; eski 0.34 gerçek Type-C oranındaki
        (34.25 birim) metalin ucunu tam ağızda bırakıyordu, fiş yarı takılı görünüyordu). FIS_ARKA: kablonun girdiği nokta
        ön yüzden 0.52 geride, boyun ucunun (fis_olcu.py çıkış 54) 2 birim içi: dikiş görünmesin. */
-    var FIS_PAY = { takili: 0.02, cekik: 0.60 }, FIS_ARKA = 0.52;
+    var FIS_PAY = { takili: 0.02, cekik: 0.66 }, FIS_ARKA = 0.52 * FIS_K;
     var KABLO_R = 0.021;   // USB kablosunun yarıçapı (dünya birimi; test kancası kabloCevre de verir)
     /* Veri topu kablonun iki katı kalın (2026-10-22, Görev F). Top kablonun orta çizgisinde akar; eskiden 0.018'di (kablo
        0.021) ve opak borunun içinde kalıp hiç görünmüyordu. 2 × KABLO_R ≈ 2B'deki .wd-data topu (r 4 birim = 0.04): kablonun
@@ -863,14 +848,16 @@ window.Sahne3B = (function () {
       return r;
     }
     function kumandaKur(el) {
-      var K = WiringDiagram.KUMANDA, img = el.querySelector('.wd-kumanda-render'), duzen = svg.querySelector('#wd-kumanda-duzen');
-      if (!M.kumanda || !K || !img || !duzen) return null;
+      var K = WiringDiagram.KUMANDA, img = el.querySelector('.wd-kumanda-render'), duzen = svg.querySelector('#wd-kumanda-duzen'), yg = el.querySelector('.wd-kumanda-yer');
+      if (!M.kumanda || !K || !img || !duzen || !yg) return null;
       var s = +duzen.getAttribute('data-olcek') || 1, kd = K.OLCU.kadraj, km = kumandaModel(M), o = km.o;
       /* Yerleşim SVG'den, HİÇ OYNAMAYAN ebeveynin matrisiyle (#wd-kumanda-duzen; resmin x/y'si onun kullanıcı uzayında). Resmin ya
          da #wd-part-kumanda'nın CTM'i KULLANILMAZ: Koydum'da .wd-drop.is-placing CSS animasyonu (translateY(−16px) scale(0.93),
          460 ms) ve Hareket'in satır içi takma dönüşümü onlara girer (çürütücü M-7). PCB yereli → sahne: düzen · T(PCB'nin sol üst
          köşesi = resmin köşesi − kadraj·s) · ölçek s. */
-      var yer = matris4(svgMatris(svg, duzen))
+      /* Kolun kendi dönüşü ve yeri .wd-kumanda-yer'in transform'unda (2026-12-24: kol yatık, rot 270). */
+      var ym = yg.transform.baseVal.consolidate().matrix, dm = svgMatris(svg, duzen).multiply(ym);
+      var yer = matris4(dm)
         .multiply(new THREE.Matrix4().makeTranslation((+img.getAttribute('x') - kd[0] * s) * S, 0, (+img.getAttribute('y') - kd[1] * s) * S))
         .multiply(new THREE.Matrix4().makeScale(s, s, s));
       yer.decompose(o.position, o.quaternion, o.scale);
@@ -883,7 +870,7 @@ window.Sahne3B = (function () {
       var itik = el.querySelector('.wd-kol-itik'), halka = null;
       if (itik && km.capa.kol_halka) {
         g.updateMatrixWorld(true);
-        halka = halkaAynasi(itik, km.capa.kol_halka.getWorldPosition(new THREE.Vector3()).y, svgMatris(svg, duzen));
+        halka = halkaAynasi(itik, km.capa.kol_halka.getWorldPosition(new THREE.Vector3()).y, dm);
         halka.mesh.visible = false; g.add(halka.mesh);
       }
       km.halka = halka;
@@ -1148,7 +1135,7 @@ window.Sahne3B = (function () {
     /* Adım işareti (§1.2, §7 K18; çürütücü I-2): 2B'de rehberin aktif adımında .wd-ring.is-on yanar ("buraya tak"); 3B açıkken SVG
        gizli (s3b-gizli) olduğundan sahne bugüne kadar hiçbirini çizmiyordu, 1.x'te adımın yerini kameranın yaklaşması gösteriyordu.
        Sabit kameralı derste her .wd-ring için 3B halka GİZLİ kurulur (renderer.compile onu da derler); görünürlüğü, nabzı ve rengi
-       her karede 2B'den. Kılavuz çizgileri (.wd-guide) taşınmaz: 3B'de pin yazıları başka yerde (BoardSVG.pinlerUstte), I2C'de
+       her karede 2B'den. Kılavuz çizgileri (.wd-guide) taşınmaz: 3B'de pin yazıları başka yerde (kart modelinin dokusunda), I2C'de
        soketin ağzı zaten görünür. Kameradan bağımsız (Arda yaklaşmayı seçse de kalır); 1.x'te kurulmaz. */
     var ADIM_ISARETI = parcaAdlari.some(function (ad) { return SABIT_KADRAJ_PARCA.test(ad); });
     var isaretler = [];
@@ -1531,6 +1518,25 @@ window.Sahne3B = (function () {
         if (s !== k.c.son) { k.c.son = s; k.c.el.style.left = (sol + k.L) + 'px'; k.c.el.style.top = (ust + k.T) + 'px'; }
       });
     }
+    /* Kablo ucu etiketleri (2026-12-23): metin ve kutular 2B'nin (wiring-diagram.js ucKatmani), burada yalnız uçların tuvaldeki yeri. */
+    var uv = new THREE.Vector3();
+    function ucEtiketGuncelle() {
+      var U = svg.ucEtiket, ad = U && U.ad; if (!ad) return;
+      var p = parca[ad], G = WiringDiagram.UC_GIRIS[ad], teller = p && p.o.userData.teller, W = kamera.userData.en, H = kamera.userData.boy;
+      var P = WiringDiagram.ucNoktalari(ad).map(function (d, i) {
+        var t = G && teller && teller.filter(function (x) { return x.giris === G[i]; })[0];
+        if (t) uv.copy(t.ornek ? t.ornek[0] : t.egri.getPoint(0));
+        else if (p && p.o.userData.tur === 'jumper') uv.copy(nokta(d[0], d[1], 0.02));                // girdiği delik
+        else if (p && p.o.userData.merkez) uv.copy(p.o.userData.merkez.getPoint(i ? 1 : 0));           // I2C kablosunun fişi
+        else uv.copy(nokta(d[0], d[1], 0.1));
+        uv.project(kamera);
+        return uv.z < 1 ? [(uv.x + 1) / 2 * W, (1 - uv.y) / 2 * H] : null;
+      });
+      var sol = parseFloat(tuval.style.left) || 0, ust = parseFloat(tuval.style.top) || 0;
+      U.yerlestir(P, W, H, sol, ust, cipler.filter(function (c) { return !c.el.hidden && c.w; }).map(function (c) {
+        var x = parseFloat(c.el.style.left) - sol, y = parseFloat(c.el.style.top) - ust; return { x0: x, y0: y, x1: x + c.w, y1: y + c.h };
+      }));
+    }
     kameraKonumla();
 
     svg.classList.add('s3b-gizli');   // SVG yerinde, görünmez (wiring-diagram.css)
@@ -1652,7 +1658,9 @@ window.Sahne3B = (function () {
         /* orta da kartla az kalkar (0.1·y; T5-D incelemesi, görsel M-4, 2026-10-21): yalnız masa noktası kalkarken fiş
            çekik ve kart havadayken eğri ortadan önce masanın altına sarkıyordu (t 450'de merkez çizgisi 0.048 altta).
            Oturmuşken y 0: eğri eskisiyle birebir aynı. Test: test-sahne3b.mjs "fiş çekikken kart inerken". */
-        orta.lerp(arkaTakili.clone().addScaledVector(dis, 0.28), cekme).setY(MASA_Y + 0.022 + 0.1 * kartDurum.y);
+        /* Fiş yarı yoldayken orta nokta laptoptan dışa açılır (2026-12-24): laptop sola kayınca (gerçek boydaki kart) kablo
+           sağ arka köşeyi 1,6 mm sıyırıyordu. Takılı ve tam çekikken etkisi 0; 0.12'de en dar yer ≈ 2 mm açık. */
+        orta.lerp(arkaTakili.clone().addScaledVector(dis, 0.28), cekme).addScaledVector(kabloYon, 0.48 * cekme * (1 - cekme)).setY(MASA_Y + 0.022 + 0.1 * kartDurum.y);
         /* Masadaki ara nokta (arka + dis·0.28) kartla kalkar (0.4·y): kart havadayken kablo masadan fişe dik bir
            çizgiyle kıvrılmasın. Oturmuşken y 0: bu nokta eskisiyle birebir aynı. */
         kablo = tup([kabloBas, cik.setY(kabloBas.y - 0.012), orta,
@@ -1777,6 +1785,7 @@ window.Sahne3B = (function () {
       kameraYerlestir();
       renderer.render(sahne, kamera);
       cipGuncelle();   // 7.1: kenar çipleri bu karenin kamerasıyla (render kameranın matrisini günceller)
+      ucEtiketGuncelle();
     }
     /* Ön kurulum (6.x): glb modelli parçalar ve JST kabloları sahne kurulurken GİZLİ kurulur; aşağıdaki renderer.compile onları da
        derler, baskı dokusu şimdi yüklenir: Koydum / Taktım karesinde shader derlemesi, doku yüklemesi ve geometri kurulumu olmaz
@@ -2038,7 +2047,7 @@ window.Sahne3B = (function () {
           return o.matrixWorld.clone().invert().elements.map(function (v) { return +v.toFixed(6); });
         };
         return { laptop: ters(M.laptop), fis: ters(fis), r: KABLO_R, masaY: MASA_Y,
-          fisKutu: [fk.min.x, fk.min.y, fk.min.z, fk.max.x, fk.max.y, fk.max.z].map(function (v) { return +(v / S).toFixed(2); }),
+          fisKutu: [fk.min.x / FIS_K, fk.min.y, fk.min.z / FIS_K, fk.max.x / FIS_K, fk.max.y, fk.max.z / FIS_K].map(function (v) { return +(v / S).toFixed(2); }),   // fişin KENDİ yereli (ölçeksiz)
           veriR: veri[0].geometry.parameters.radius,
           veri: veri.map(function (v) {
             if (!v.visible) return null;

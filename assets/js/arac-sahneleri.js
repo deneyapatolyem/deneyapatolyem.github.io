@@ -392,6 +392,171 @@ window.AracSahneleri["arac"] = {
   "usb": "assets/img/arac/arac/usb.webp"
  },
  "taban": "assets/img/arac/arac/taban.webp",
+ "yakinCekim": {
+  "devre-sok": {
+   "resim": "assets/img/arac/arac/yakin-devre-sok.webp",
+   "uclar": []
+  },
+  "guc": {
+   "resim": "assets/img/arac/arac/yakin-guc.webp",
+   "uclar": [
+    [
+     0.7778,
+     0.5172,
+     "Güç fişi: powerbank'ın dışında"
+    ],
+    [
+     0.3324,
+     0.2327,
+     "Kart: USB-C ağzı (boş)"
+    ]
+   ]
+  },
+  "guc-82": {
+   "resim": "assets/img/arac/arac/yakin-guc-82.webp",
+   "uclar": [
+    [
+     0.6196,
+     0.1129,
+     "Kart: USB-C ağzı (boş)"
+    ],
+    [
+     0.318,
+     0.8787,
+     "Güç fişi: powerbank'ın dışında"
+    ]
+   ]
+  },
+  "guc-91": {
+   "resim": "assets/img/arac/arac/yakin-guc-91.webp",
+   "uclar": [
+    [
+     0.6279,
+     0.5514,
+     "Güç fişi: powerbank'ın dışında"
+    ],
+    [
+     0.3853,
+     0.54,
+     "Kart kablosu: powerbank'ta kalır"
+    ]
+   ]
+  },
+  "guc-kablosu": {
+   "resim": "assets/img/arac/arac/yakin-guc-kablosu.webp",
+   "uclar": [
+    [
+     0.4557,
+     0.4355,
+     "VM: kırmızı tel"
+    ],
+    [
+     0.5321,
+     0.4596,
+     "GND: siyah tel"
+    ]
+   ]
+  },
+  "kart-kablo-91": {
+   "resim": "assets/img/arac/arac/yakin-kart-kablo-91.webp",
+   "uclar": [
+    [
+     0.6701,
+     0.109,
+     "Kart: USB-C ağzı (boş)"
+    ],
+    [
+     0.2853,
+     0.9433,
+     "Kart kablosunun ucu: vidalardan uzakta"
+    ]
+   ]
+  },
+  "kart-yeni": {
+   "resim": "assets/img/arac/arac/yakin-kart-yeni.webp",
+   "uclar": [
+    [
+     0.4434,
+     0.3341,
+     "Kart: I2C soketi (kablo takılı kalır)"
+    ]
+   ]
+  },
+  "kol": {
+   "resim": "assets/img/arac/arac/yakin-kol.webp",
+   "uclar": [
+    [
+     0.281,
+     0.614,
+     "Motor sürücü: arka I2C soketi"
+    ],
+    [
+     0.7176,
+     0.4812,
+     "Kumanda kolu: I2C soketi"
+    ]
+   ]
+  },
+  "kutu": {
+   "resim": "assets/img/arac/arac/yakin-kutu.webp",
+   "uclar": []
+  },
+  "motor-kablo": {
+   "resim": "assets/img/arac/arac/yakin-motor-kablo.webp",
+   "uclar": [
+    [
+     0.7167,
+     0.4775,
+     "BO −: siyah"
+    ],
+    [
+     0.6361,
+     0.4775,
+     "BO +: kırmızı"
+    ],
+    [
+     0.3639,
+     0.4775,
+     "AO −: siyah"
+    ],
+    [
+     0.2833,
+     0.4775,
+     "AO +: kırmızı"
+    ]
+   ]
+  },
+  "powerbank": {
+   "resim": "assets/img/arac/arac/yakin-powerbank.webp",
+   "uclar": [
+    [
+     0.2625,
+     0.4595,
+     "Dayanak pimi"
+    ],
+    [
+     0.7408,
+     0.5593,
+     "Dayanak pimi"
+    ]
+   ]
+  },
+  "surucu-v5": {
+   "resim": "assets/img/arac/arac/yakin-surucu-v5.webp",
+   "uclar": [
+    [
+     0.7851,
+     0.4522,
+     "Kart: I2C soketi"
+    ],
+    [
+     0.2621,
+     0.4597,
+     "Motor sürücü: I2C soketi"
+    ]
+   ]
+  }
+ },
  "yakinlar": {
   "devre": [
    0.1965,

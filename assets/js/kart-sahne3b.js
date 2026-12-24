@@ -30,7 +30,7 @@ window.KartSahne3B = (function () {
      önce yüklenir). 2026-10-14: kart gerçek Mini v2 yerleşimine geçti — dahili LED ortadaki beyaz
      RGB LED, GÜÇ LED'i port ucunda. Yedek değerler yalnız board-svg.js yüklenmemişse. */
   var KONUM = (window.BoardSVG && BoardSVG.KONUM) ||
-    { led: [86, 153.6], guc: [70.7, 73.4], usb: { agiz: [86, 17] }, cip: { x: 73.4, y: 199.2, w: 42.4, h: 42.4 } };
+    { led: [86.4, 153.6], guc: [71.2, 70.4], usb: { w: 54.2, agiz: [86, 8.3] }, pinX: { sol: 32.3, sag: 139.6 } };
   var LED = KONUM.led, PWR = KONUM.guc;
   var USB = KONUM.usb.agiz;                  // Type-C soketinin ağzı
   var kurulu = null;
@@ -159,22 +159,6 @@ window.KartSahne3B = (function () {
     x.fillStyle = g; x.fillRect(0, 0, W, H);
   }
 
-  /* Kartın yazıları ve LED'leri (BoardSVG), şeffaf zeminde (sahne3b.js ile aynı). */
-  function kartYazilari(cb) {
-    var olcek = 6;
-    var stil = BoardSVG.STIL_3B;
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 26 140 268" width="' + 140 * olcek + '" height="' + 268 * olcek +
-      '"><style>' + stil + '</style>' + BoardSVG.pinlerUstte(BoardSVG.groupMarkup({ isiksiz: true })) + '</svg>';
-    var img = new Image();
-    img.onload = function () {
-      var c = document.createElement('canvas'); c.width = 140 * olcek; c.height = 268 * olcek;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      cb(c);
-    };
-    img.onerror = function () { cb(null); };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
-
   // ---------------- kur ----------------
   function kur(kutu) {
     if (!kutu || kurulu || !document.getElementById('layer-kart') || !window.BoardSVG) return false;
@@ -281,37 +265,19 @@ window.KartSahne3B = (function () {
     var kart = new THREE.Group();
     kart.position.y = KART_Y;
     kart.add(golgeli(M.kart));
-    /* Bakır yollar (blender/deneyap.py) çift taraflı ince şerit: kendi üstüne gölge düşürmesin. */
-    M.kart.traverse(function (n) { if (n.isMesh && /^yollar/.test(n.name)) { n.castShadow = false; n.material.side = THREE.FrontSide; } });
-    /* Lehim maskesi doygun kırmızı kalsın: ACES + ortam yansıması turuncuya/pembeye çekiyordu
-       (sahne3b.js ile aynı ayar, gerekçesi orada). */
-    var koyulasan = [];
+    /* Kartın baskısı modelin dokusunda (blender/kart-gercek.py); ton sahne3b.js kartRengi ile aynı. */
     M.kart.traverse(function (n) {
-      if (n.isMesh && /^(pcb|yol)/.test(n.material.name) && koyulasan.indexOf(n.material) < 0) {
-        koyulasan.push(n.material); n.material.color.multiplyScalar(0.55); n.material.envMapIntensity = 0.35;
-        n.material.roughness = 0.5; if ('clearcoat' in n.material) n.material.clearcoat = 0;
+      if (n.isMesh && /^(pcb|maske)/.test(n.material.name) && !n.material.userData.s3bKoyu) {
+        n.material.userData.s3bKoyu = true; n.material.color.multiplyScalar(0.55); n.material.envMapIntensity = 0.35;
+        if (n.material.map) n.material.map.anisotropy = 8;
       }
     });
     var baslik = new THREE.MeshStandardMaterial({ color: 0x1B1F24, roughness: 0.6 });
-    [[20.5, 97, 188], [151.5, 51, 234]].forEach(function (b) {
+    [[KONUM.pinX.sol, 97, 188], [KONUM.pinX.sag, 51, 234]].forEach(function (b) {
       var h = new THREE.Mesh(new THREE.BoxGeometry(0.08, KART_Y, b[2] * S), baslik);
       h.position.set(b[0] * S, -KART_Y / 2, (b[1] + b[2] / 2) * S); golgeli(h); kart.add(h);
     });
-    kartYazilari(function (c) {
-      if (!c) return;
-      var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
-      var d = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 2.68), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-      d.rotation.x = -Math.PI / 2; d.position.set(0.86, 0.0032, 1.60); kart.add(d);
-      /* ESP32-S2 baskısı çipin üst yüzünde (çip 2.3 birim yüksek, yazı katmanını örter): aynı dokunun
-         çip bölgesi çipin üstüne ikinci bir düzlem olarak basılır. */
-      var C = KONUM.cip, g = new THREE.PlaneGeometry(C.w * S, C.h * S), uv = g.attributes.uv;
-      for (var i = 0; i < uv.count; i++) {
-        uv.setXY(i, (C.x - 16 + uv.getX(i) * C.w) / 140, 1 - (C.y - 26 + (1 - uv.getY(i)) * C.h) / 268);
-      }
-      var e = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-      e.rotation.x = -Math.PI / 2; e.position.set((C.x + C.w / 2) * S, 0.0232, (C.y + C.h / 2) * S); kart.add(e);
-      galeriResmi();
-    });
+    setTimeout(galeriResmi, 0);
 
     /* Malzeme galerisindeki kart (parts-gallery.js, her dersin 2. adımı) düz SVG'ydi:
        aynı 3B modelden bir kez ürün fotoğrafı çekilir, SVG'nin yerine konur
@@ -328,7 +294,7 @@ window.KartSahne3B = (function () {
         var k2 = new THREE.DirectionalLight(0x9FC8FF, 1.2); k2.position.set(1.5, 2, -5); s2.add(k2);
         var kopya = kart.clone(true); kopya.position.set(0, 0, 0); s2.add(kopya);
         var c2 = new THREE.PerspectiveCamera(24, 304 / 600, 0.1, 40);
-        c2.position.set(0.8, 7.0, -4.16); c2.lookAt(0.86, 0, 1.62);   // port tarafından: yazılar düz (2026-10-07)
+        c2.position.set(0.82, 7.7, -4.6); c2.lookAt(0.86, 0, 1.64);   // port tarafından: yazılar düz (2026-10-07)
         r2.render(s2, c2);
         kartFoto = r2.domElement.toDataURL('image/png');
         r2.dispose(); if (r2.forceContextLoss) r2.forceContextLoss();
@@ -338,7 +304,7 @@ window.KartSahne3B = (function () {
     }
     /* Dahili LED ve GÜÇ ışığı: ışık yüzeyi + ışıma lekesi + nokta ışık. Yüzeyler YALNIZ yanıkken
        görünür; sönükken modelin kendi parçası (RGB LED'in krem merceği, GÜÇ LED'in beyaz gövdesi)
-       görünsün. Yükseklikler deneyap.py'den: RGB LED merceğinin üstü 3.84, GÜÇ LED'i 1.5 birim. */
+       görünsün. Yükseklikler deneyap.py'den: RGB LED merceğinin üstü 3.42, GÜÇ LED'i 1.58 birim. */
     function yuzeyLed(xy, en, boy, y, yuvarlak) {
       var m = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, emissive: 0x000000 });
       var geo = yuvarlak ? new THREE.CylinderGeometry(en / 2, en / 2, 0.004, 28) : new THREE.BoxGeometry(en, 0.004, boy);
@@ -346,7 +312,7 @@ window.KartSahne3B = (function () {
       l.position.set(xy[0] * S, y, xy[1] * S); l.visible = false; kart.add(l);
       return { m: m, l: l };
     }
-    var ledP = yuzeyLed(LED, 0.2, 0.2, 0.0386, true), pwrP = yuzeyLed(PWR, 0.058, 0.037, 0.0152, false), pwrMat = pwrP.m;
+    var ledP = yuzeyLed(LED, 0.2, 0.2, 0.0352, true), pwrP = yuzeyLed(PWR, 0.058, 0.037, 0.0166, false), pwrMat = pwrP.m;
     // Yanıkken tonlamasız saf renk: ACES yüksek ışımayı beyaza çekiyordu.
     var ledYanikMat = new THREE.MeshBasicMaterial({ color: 0x1e7bff, toneMapped: false });
     var ledLeke = isima(0.9, true), pwrLeke = isima(0.4);
@@ -391,8 +357,8 @@ window.KartSahne3B = (function () {
     // ---- Type-C fiş + kablo + veri topları ----
     // Fişin kendi yerelindeki kutusu (glb Box3): max.x metal kabuğun ucu (fis_olcu.py dil 34.25), asılı fişin metali
     // ağzın dışında mı (bilgi().metalDisari); kutu test kancası kabloCevre'de.
-    var fk = new THREE.Box3().setFromObject(M.fis), fisUcX = fk.max.x;
-    var fis = golgeli(M.fis); fis.rotation.y = -Math.PI / 2; sahne.add(fis);   // dil +x → +z (sokete)
+    var fk = new THREE.Box3().setFromObject(M.fis), fisUcX = fk.max.x, FIS_K = KONUM.usb.w / 46;   // fiş sokete göre büyür (sahne3b.js ile aynı)
+    var fis = golgeli(M.fis); fis.rotation.y = -Math.PI / 2; fis.scale.set(FIS_K, 1, FIS_K); sahne.add(fis);   // dil +x → +z (sokete)
     var SOKET_Y = KART_Y + 0.0325;
     var agiz = V(USB[0] * S, SOKET_Y - 0.06, USB[1] * S);
     var KABLO_R = 0.022;   // USB kablosunun yarıçapı (dünya birimi; test kancası kabloCevre de verir)
@@ -528,19 +494,19 @@ window.KartSahne3B = (function () {
       var ft = durum.fisT;
       // Asılıyken soketin hemen üstünde ve önünde: yüksek tutunca perspektifte laptopun önüne düşüyordu.
       // 2026-10-20 gerçek Type-C: metal kabuk fişin önünde (+z, sokete doğru) 0.3425 uzanıyor; eski +0.03 payında metal
-      // soketin üstünde duruyor, fiş takılı gibi görünüyordu. −0.60 (sahne3b.js çekik fişle aynı): metalin ucu ağızdan
+      // soketin üstünde duruyor, fiş takılı gibi görünüyordu. −0.66 (sahne3b.js çekik fişle aynı; 2026-12-24 büyüyen fişle 0.60'tan): metalin ucu ağızdan
       // ≈ 26 birim dışarıda, aradaki boşluk ve soketin ağzı tepeden görünür (−0.36'da uç perspektifte tam ağzın üstüne,
       // −0.50'de 1.1 kurulum kamerasında ağzın kenarına biniyordu).
-      fis.position.set(agiz.x, agiz.y + (1 - ft) * 0.13 + inis, agiz.z - (1 - ft) * 0.60);   // takılıyken gövde yüzü ağızda (sahne3b ile aynı)
+      fis.position.set(agiz.x, agiz.y + (1 - ft) * 0.13 + inis, agiz.z - (1 - ft) * 0.66);   // takılıyken gövde yüzü ağızda (sahne3b ile aynı)
       // Test kancası: takılıyken gövdenin ön yüzü (yerel x = 0) merkezinin ağız merkezine uzaklığı (SVG birimi, bilgi().fisUc).
       fis.updateMatrixWorld();
       durum.fisUc = ft > 0.99 ? fis.localToWorld(V(0, 0.06, 0)).distanceTo(V(agiz.x, SOKET_Y, agiz.z)) / S : null;
-      // Test kancası: metal kabuğun ucunun ağız düzleminden dışarı uzaklığı (SVG birimi; + dışarıda, takılıyken ≈ −34.25).
+      // Test kancası: metal kabuğun ucunun ağız düzleminden dışarı uzaklığı (SVG birimi; + dışarıda, takılıyken ≈ −34.25 × FIS_K).
       durum.metalDisari = lapGorun ? (agiz.z - fis.localToWorld(V(fisUcX, 0.06, 0)).z) / S : null;
       durum.inis = inis;
       if (lapGorun) {
-        // Fişin kablo çıkışı (yerel -x → -z; boyun ucu 54 birim, fis_olcu.py), inişsiz: kablo kabloKur'da inişsiz kurulur.
-        var arka = fis.position.clone().add(V(0, 0.06 - inis, -0.52));
+        // Fişin kablo çıkışı (yerel -x → -z; boyun ucu 54 birim × FIS_K, fis_olcu.py), inişsiz: kablo kabloKur'da inişsiz kurulur.
+        var arka = fis.position.clone().add(V(0, 0.06 - inis, -0.52 * FIS_K));
         kabloKur(arka, inis);
         kablo.visible = true; kablo.position.y = inis;
       } else if (kablo) kablo.visible = false;

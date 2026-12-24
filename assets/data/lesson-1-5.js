@@ -132,7 +132,7 @@ window.LESSON_DATA_1_5 = {
       "xray": false,
       "neden": "Her şey karta bağlanacak, önce o yerinde olmalı.",
       "nereye": "Kart breadboard'da değilse kitten çıkar ve tak: USB-C girişi <b>solda</b>, pin sıraları orta kanalın <b>iki yanında</b>. Takılıysa yerinde bırak.",
-      "kontrol": "Bütün pinler delikte mi? Kartın üstünde ve altında birer sıra boş delik var mı?"
+      "kontrol": "Bütün pinler delikte mi? Kartın üstünde ve altında boş delik kaldı mı?"
     },
     {
       "ad": "GND kablosu",

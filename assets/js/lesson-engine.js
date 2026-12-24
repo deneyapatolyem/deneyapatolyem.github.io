@@ -1323,7 +1323,7 @@ window.LessonEngine = (function () {
      satırları. Bilinmeyen dize kimlik sessizce düşmez: console.error.
      Seri kartın "doğru" yazısı dersin kendi çıktısı (cfg.seriDogru, {sayi}
      yer tutucusuyla); verilmezse bugünkü KIRMIZI/YESIL. */
-  const HATA_ISARET = {"reversed":{"yanlis":[0.3808,0.1755],"dogru":[0.3808,0.1755]},"short":{"yanlis":[0.3553,0.5231],"dogru":[0.3808,0.1755]},"noresistor":{"yanlis":[0.6087,0.8263],"dogru":[0.5709,0.6282]},"wrongpin":{"yanlis":[0.5936,0.7641],"dogru":[0.5047,0.7851]}};
+  const HATA_ISARET = {"reversed":{"yanlis":[0.3808,0.1755],"dogru":[0.3808,0.1755]},"short":{"yanlis":[0.3553,0.5231],"dogru":[0.3808,0.1755]},"noresistor":{"yanlis":[0.6087,0.8263],"dogru":[0.5709,0.6282]},"wrongpin":{"yanlis":[0.4158,0.8062],"dogru":[0.5047,0.7851]}};
   /* IDE birliği (2026-10-26): kartın resmi Ders 1.1'in IDE'sinin kendisi (KurulumSahne.seriKirpim, gerçek düzende hız kutusu
      Seri Port Ekranı'nın sağ üstünde, gövdenin üstündeki şeritte); soru IDE'nin kendi adıyla (seslendirilmez, AI'a gitmez). */
   const SERI_HATA = {

@@ -120,7 +120,7 @@
          çocuğun ders boyunca gördüğü kartla birebir aynı görüntü. */
       /* 180°: Type-C portu aşağıda, baskı port tarafından düz okunur (2026-10-07, sol paneldeki
          #layer-kart ile aynı yön). viewBox merkezi (86, 162). */
-      return '<svg class="pg-board" viewBox="10 12 152 300" role="img" aria-label="Deneyap Mini v2 kartı çizimi">' +
+      return '<svg class="pg-board" viewBox="10 2 152 320" role="img" aria-label="Deneyap Mini v2 kartı çizimi">' +
         '<g transform="rotate(180 86 162)">' + global.BoardSVG.groupMarkup() + '</g></svg>';
     }
     /* Gorsel BUYUTULEBILIR olmali: kartta ~230px genislikte duruyor, LED

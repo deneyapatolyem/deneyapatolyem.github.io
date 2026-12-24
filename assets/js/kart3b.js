@@ -3,10 +3,10 @@
 
    Kart derslerdeki 3B kartın AYNISI — kural: öğretici çizim her yerde aynı
    karttır, çocuk portalda gördüğünü derste de görür. Gövde Blender glb'si
-   (blender/deneyap.py → assets/3b/kart-model.js, gerçek Mini v2 yerleşimi,
-   2026-10-14); baskı (pin adları, BUTON/RESET/GÜÇ) BoardSVG'den şeffaf katman;
+   (blender/kart-gercek.py → assets/3b/kart-model.js, giriş gösterisindeki kart,
+   2026-12-24); baskı ve yazılar modelin dokusunda;
    parça yerleri BoardSVG.KONUM'dan. Ölçüler board-svg.js koordinatından:
-   X = (x - 86) / 20, Z = (y - 160) / 20 (kart 140x268 → 7 x 13.4 birim).
+   X = (x - 86) / 20, Z = (y - 166) / 20 (kart 123.2x303.1 → 6.16 x 15.16 birim).
 
    Doğrudan çağrılmaz: Hareket.kart3b() tembel yükler (three, GLTFLoader,
    board-svg, kart-model) ve kurar. Dış sözleşme `kur(kap, { onFaz })` →
@@ -14,29 +14,10 @@
 window.Kart3B = (function () {
   'use strict';
 
-  const W = 7, D = 13.4;                     // kart gövdesi (140 x 268 birim / 20)
+  const W = 6.16, D = 15.16;                 // kart gövdesi (123.2 x 303.1 birim / 20)
   const X = (x) => (x - 86) / 20;
-  const Z = (y) => (y - 160) / 20;
+  const Z = (y) => (y - 166) / 20;
   const DONGU_MS = 2000;                     // delay(1000) + delay(1000)
-
-  /* Kartın baskısı şeffaf zeminde (sahne3b.js kartYazilari ile aynı yöntem). Yazı stili tek
-     kaynaktan (board-svg.js STIL_3B): resim olarak çizilen SVG'ye sayfa CSS'i ulaşmaz; içindeki
-     <image> (2B render) de yüklenmez — burada istenen de yalnız baskı. */
-  function yaziDokusu(cb) {
-    const olcek = 6;
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 26 140 268" width="' + 140 * olcek +
-      '" height="' + 268 * olcek + '"><style>' + BoardSVG.STIL_3B + '</style>' +
-      BoardSVG.pinlerUstte(BoardSVG.groupMarkup({ isiksiz: true })) + '</svg>';
-    const img = new Image();
-    img.onload = function () {
-      const c = document.createElement('canvas');
-      c.width = 140 * olcek; c.height = 268 * olcek;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      cb(c);
-    };
-    img.onerror = function () { cb(null); };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
 
   // glb base64 JS'e gömülü (file:// altında .glb fetch edilemez).
   function tampon(b64) {
@@ -55,36 +36,20 @@ window.Kart3B = (function () {
     return new THREE.CanvasTexture(c);
   }
 
-  /* Kartın arkası: düz kırmızı, ortada küçük "DENEYAP" baskısı. Doku
+  /* Kartın arkası (şeffaf; levha modelden): ortada küçük "DENEYAP" baskısı. Doku
      ShapeGeometry'nin şekil koordinatına göre (x, y birim) — repeat/offset
      ile [0,1]'e taşınır, üst yüzdeki gibi. */
   function arkaDoku() {
     const c = document.createElement('canvas');
     c.width = 280; c.height = 536;
     const x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, 0, 536);
-    g.addColorStop(0, '#b8322b'); g.addColorStop(1, '#86190f');
-    x.fillStyle = g; x.fillRect(0, 0, 280, 536);
     x.save(); x.translate(140, 268); x.rotate(-Math.PI / 2);
     x.fillStyle = 'rgba(255,240,235,0.55)'; x.font = '700 26px Arial, sans-serif'; x.textAlign = 'center';
     x.fillText('DENEYAP', 0, 8);
     x.restore();
     const t = new THREE.CanvasTexture(c);
     t.encoding = THREE.sRGBEncoding;
-    t.repeat.set(1 / (W + 0.06), 1 / (D + 0.06));
-    t.offset.set(0.5, 0.5);
     return t;
-  }
-
-  function yuvarlakDikdortgen(w, d, r) {
-    const s = new THREE.Shape();
-    const x = -w / 2, y = -d / 2;
-    s.moveTo(x + r, y);
-    s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-    s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
-    s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
-    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-    return s;
   }
 
   function kutu(w, h, d, mat, x, y, z) {
@@ -158,57 +123,32 @@ window.Kart3B = (function () {
     sahne.environment = pm.fromScene(oda, 0.04).texture;
     pm.dispose();
 
-    /* --- gövde: derslerdeki 3B kartın AYNISI (blender/deneyap.py → assets/3b/kart-model.js) ---
+    /* --- gövde: derslerdeki 3B kartın AYNISI (blender/kart-gercek.py → assets/3b/kart-model.js) ---
        2026-10-14 (Arda: "deneyap kart üzerindeki detayları arttır, görseldeki gibi"): eskiden düz
        bir levha + üstüne basılmış 2B render + elle kutulanmış kalkan/tuş/USB'ydi, parçalar gerçek
-       kartın yerinde değildi. glb'de 1 SVG birimi 0.01, burada 1/20 → ×5; kart merkezi (86, 160).
-       PCB glb'de z −3..0.2 birim: alt yüzü y=0'a oturur, Y() deneyap.py yüksekliğini sahneye çevirir. */
+       kartın yerinde değildi. glb'de 1 SVG birimi 0.01, burada 1/20 → ×5; kart merkezi (86, 166).
+       PCB glb'de z −3..0.2 birim: alt yüzü y=0'a oturur, Y() modelin yüksekliğini sahneye çevirir. */
     const B = 1 / 20, TABAN = 3 * B;
     const Y = (z) => TABAN + z * B;
     const model = new THREE.Group();
     model.scale.setScalar(5);
-    model.position.set(-86 * B, TABAN, -160 * B);
+    model.position.set(-86 * B, TABAN, -166 * B);
     kart.add(model);
     new THREE.GLTFLoader().parse(tampon(window.KART_GLB), '', function (g) {
       if (kapandi) return;
-      const koyulasan = [];
-      g.scene.traverse(function (n) {
-        if (!n.isMesh) return;
-        /* Lehim maskesi doygun kırmızı kalsın (sahne3b.js ile aynı ayar ve gerekçe). */
-        if (/^(pcb|yol)/.test(n.material.name) && koyulasan.indexOf(n.material) < 0) {
-          koyulasan.push(n.material); n.material.color.multiplyScalar(0.55); n.material.envMapIntensity = 0.35;
-          n.material.roughness = 0.5; if ('clearcoat' in n.material) n.material.clearcoat = 0;
-        }
-        if (/^yollar/.test(n.name)) n.material.side = THREE.FrontSide;
+      g.scene.traverse(function (n) {       // ton sahne3b.js kartRengi ile aynı
+        if (!n.isMesh || !/^(pcb|maske)/.test(n.material.name) || n.material.userData.s3bKoyu) return;
+        n.material.userData.s3bKoyu = true; n.material.color.multiplyScalar(0.55); n.material.envMapIntensity = 0.35;
+        if (n.material.map) n.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       });
       model.add(g.scene);
     }, function () { /* glb okunamadı: başlıklar ve gölge kalır, kart görünmez */ });
 
-    /* Alt yüz: düz kırmızı + "DENEYAP" baskısı (kart ters çevrilince). */
-    const arkaGeo = new THREE.ShapeGeometry(yuvarlakDikdortgen(W, D, 0.15), 8);
-    arkaGeo.rotateX(Math.PI / 2);
-    const arka = new THREE.Mesh(arkaGeo, new THREE.MeshStandardMaterial({
-      map: arkaDoku(), color: 0xffffff, roughness: 0.6 }));
-    arka.position.y = -0.004;
+    /* Alt yüz baskısı "DENEYAP" (kart ters çevrilince). */
+    const arka = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, D * 0.9),
+      new THREE.MeshBasicMaterial({ map: arkaDoku(), transparent: true, depthWrite: false }));
+    arka.rotation.x = Math.PI / 2; arka.position.y = -0.006;
     kart.add(arka);
-
-    /* Baskı (pin adları, BUTON/RESET/GÜÇ, DAHİLİ LED) gövdenin üstünde şeffaf katman; ESP32-S2 yazısı
-       çipin üstünde ikinci düzlem (çip 2.3 birim yüksek, katmanı örter). */
-    const ust = Y(0.32);
-    yaziDokusu(function (tuval) {
-      if (!tuval || kapandi) return;
-      const t = new THREE.CanvasTexture(tuval);
-      t.encoding = THREE.sRGBEncoding;
-      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      const d = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-      d.rotation.x = -Math.PI / 2; d.position.set(0, ust, 0); kart.add(d);
-      const C = BoardSVG.KONUM.cip, g = new THREE.PlaneGeometry(C.w * B, C.h * B), uv = g.attributes.uv;
-      for (let i = 0; i < uv.count; i++) {
-        uv.setXY(i, (C.x - 16 + uv.getX(i) * C.w) / 140, 1 - (C.y - 26 + (1 - uv.getY(i)) * C.h) / 268);
-      }
-      const e = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-      e.rotation.x = -Math.PI / 2; e.position.set(X(C.x + C.w / 2), Y(2.32), Z(C.y + C.h / 2)); kart.add(e);
-    });
 
     // --- dahili RGB LED: merceğin üstünde yalnız yanıkken görünen ışık yüzü + nokta ışık + hale ---
     const K = BoardSVG.KONUM;
@@ -217,7 +157,7 @@ window.Kart3B = (function () {
     const ledMat = new THREE.MeshBasicMaterial({ color: 0x1e7bff, toneMapped: false, transparent: true, opacity: 0 });
     let ledGuc = 0;
     const led = new THREE.Mesh(new THREE.CylinderGeometry(10.5 * B, 10.5 * B, 0.01, 32), ledMat);
-    led.position.set(X(K.led[0]), Y(3.87), Z(K.led[1]));   // merceğin üstü 3.84 birim (deneyap.py)
+    led.position.set(X(K.led[0]), Y(3.5), Z(K.led[1]));   // merceğin üstü 3.42 birim
     kart.add(led);
     const ledIsik = new THREE.PointLight(0x3b8bff, 0, 5, 2);
     ledIsik.position.set(X(K.led[0]), Y(3.75) + 0.5, Z(K.led[1]));
@@ -230,14 +170,14 @@ window.Kart3B = (function () {
 
     // --- GÜÇ LED'i: kart beslendikçe yanık (sönükken modelin beyaz gövdesi görünür) ---
     const gucMat = new THREE.MeshStandardMaterial({ color: 0xff5a4d, emissive: 0xff2a1a, emissiveIntensity: 1.2 });
-    const gucParca = kutu(6 * B, 0.01, 3.9 * B, gucMat, X(K.guc[0]), Y(1.55), Z(K.guc[1]));
+    const gucParca = kutu(6 * B, 0.01, 3.9 * B, gucMat, X(K.guc[0]), Y(1.66), Z(K.guc[1]));
     kart.add(gucParca);
 
     // --- pin başlıkları: kartın altında siyah plastik + altın iğneler ---
     const plastik = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.7 });
     const altin = new THREE.MeshStandardMaterial({ color: 0xe0b85a, metalness: 0.9, roughness: 0.28 });
     const igneGeo = new THREE.CylinderGeometry(0.075, 0.075, 1.3, 8);
-    [[20.5, 100.7, 12], [151.5, 54.5, 15]].forEach(function (s) {
+    [[K.pinX.sol, 100.7, 12], [K.pinX.sag, 54.5, 15]].forEach(function (s) {
       const ilk = s[1] + 3.5, son = ilk + (s[2] - 1) * 15.4;
       const orta = (ilk + son) / 2, boy = (son - ilk) / 20 + 0.8;
       kart.add(kutu(0.62, 0.5, boy, plastik, X(s[0]), -0.25, Z(orta)));

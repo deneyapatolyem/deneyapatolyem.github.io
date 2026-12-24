@@ -14,7 +14,7 @@ window.LESSON_DATA_6_1 = {
     "ledSirasi": [
       { "pin": "D9", "renk": { "kapali": "#7A2A24", "yanik": "#FF3B26", "isik": "#FF5A45" } }
     ],
-    "//kumanda": "Kumanda kolu düzeni var (wiring-diagram.js KOL_DUZEN). Kolun yeri ve sabit kadraj veride YAZILMAZ: tek yer wiring-diagram.js KOL_SECILEN (T1a; gerekçesi KOL_DUZEN'in yorumunda ve kol-paneli/SECIM.md, kadraj task-1e-kadraj.md); sonraki ders de oradan okur. yanEksen: kol, üstündeki yazı düz okunurken sağa-sola itilince değişen eksen; kol kareleri (assets/img/kart/kumanda-kol-x-arti|x-eksi.webp) bu yönde çizildi. 'x' ORTA güvenle doğru (kol-paneli/eksen.md: şemada OUT_X ve OUT_Y iki ayrı potta; resmî STEP/STL'de potlar kolun solunda ve altında, alttaki sağa-solu ölçer; Özgür'ün araçta denediği dk0090 yalnız yRead() ile ileri-geri, dk0100 xRead() ile dönüş: 'kod çalışıyor', 2026-09-24; iki üçüncü taraf M26 kodu X'i sağa-sola kullanıyor). İleri-geri = Y; ileri (yazıdan uzağa, DENEYAP kenarına) itince Y büyür (orta güven; 6.2/8.x için). X'in hangi yöne büyüdüğü BELİRSİZ (kaynaklar çelişiyor): sahne ve metin X sayısının yönünü söylemez. Ortası ≈ 505-512, uçları ≈ 250-765 (0-1023 değil). Yüksek güven: Arda'nın 10 saniyelik denemesi (Masaüstü ders-6-1-gorsel/kol-deneme/kol-deneme.ino); 'y' çıkarsa tek bu değer değişir; Adım 5 sahnesi ve altyazısı buradan okur.",
+    "//kumanda": "Kumanda kolu düzeni var (wiring-diagram.js KOL_DUZEN). Kolun yeri ve sabit kadraj veride YAZILMAZ: tek yer wiring-diagram.js KOL_SECILEN (Y270; gerekçesi KOL_DUZEN'in yorumunda ve kol-paneli/SECIM.md, kadraj task-1e-kadraj.md); sonraki ders de oradan okur. yanEksen: kol, üstündeki yazı düz okunurken sağa-sola itilince değişen eksen; kol kareleri (assets/img/kart/kumanda-kol-x-arti|x-eksi.webp) bu yönde çizildi. 'x' ORTA güvenle doğru (kol-paneli/eksen.md: şemada OUT_X ve OUT_Y iki ayrı potta; resmî STEP/STL'de potlar kolun solunda ve altında, alttaki sağa-solu ölçer; Özgür'ün araçta denediği dk0090 yalnız yRead() ile ileri-geri, dk0100 xRead() ile dönüş: 'kod çalışıyor', 2026-09-24; iki üçüncü taraf M26 kodu X'i sağa-sola kullanıyor). İleri-geri = Y; ileri (yazıdan uzağa, DENEYAP kenarına) itince Y büyür (orta güven; 6.2/8.x için). X'in hangi yöne büyüdüğü BELİRSİZ (kaynaklar çelişiyor): sahne ve metin X sayısının yönünü söylemez. Ortası ≈ 505-512, uçları ≈ 250-765 (0-1023 değil). Yüksek güven: Arda'nın 10 saniyelik denemesi (Masaüstü ders-6-1-gorsel/kol-deneme/kol-deneme.ino); 'y' çıkarsa tek bu değer değişir; Adım 5 sahnesi ve altyazısı buradan okur.",
     "kumanda": { "yanEksen": "x" },
     "kurulacak": ["guc", "kumanda", "kablo-i2c"],
     "usbSonda": true,
@@ -32,7 +32,7 @@ window.LESSON_DATA_6_1 = {
         "check": "I2C kablosunun iki fişi de soketlerinin içine kadar girdi mi?",
         "fix": "Type-C kabloyu karttan çıkar, iki fişi de (kartta ve kumanda kolunun altında) sonuna kadar it, sonra Type-C kabloyu yeniden tak.",
         "isaret": { "yanlis": [0.5, 0.6704], "dogru": [0.5, 0.6061] },
-        "kirpim": [62.6, 145.4, 144, 99] }
+        "kirpim": [30.3, 148.5, 144, 99] }
     ],
     "metinler": {
       "kopyalandi": "Kod panoya kopyalandı!",
@@ -122,8 +122,8 @@ window.LESSON_DATA_6_1 = {
       "kontrol": "Karttaki <b>GÜÇ</b> ışığı söndü mü?" },
     { "ad": "Kumanda kolu", "adim3": [], "xray": false,
       "neden": "Bu dersin yeni parçası: kolu ittikçe kartın okuyacağı sayı değişir.",
-      "nereye": "Kumanda kolunu {kolYeri}, masaya koy: üstündeki <b>Kumanda Kolu</b> yazısı sana düz okunsun. Breadboard'a takılmaz.",
-      "kontrol": "Kumanda kolu masada mı, yazısı sana düz okunuyor mu?" },
+      "nereye": "Kumanda kolunu {kolYeri}, masaya koy: <b>DENEYAP</b> yazan kenarı breadboard'a baksın. Breadboard'a takılmaz.",
+      "kontrol": "Kumanda kolu masada mı, DENEYAP yazan kenarı breadboard tarafında mı?" },
     { "ad": "I2C kablosu", "adim3": [], "xray": false,
       "neden": "Kart kolun sayısını bu tek kablodan okur: dört ince tel bir arada, tek tek kablo çekilmez.",
       "nereye": "<b>USB değil:</b> GÜÇ ışığının yanındaki küçük beyaz soket. Kablonun bir ucunu karttaki bu sokete, öbür ucunu kumanda kolunun <b>altındaki</b> sokete sonuna kadar it. Kolun soketi {kolSoketi}.",
